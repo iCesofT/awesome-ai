@@ -8,7 +8,7 @@ A curated collection of AI agents and skills for the full software development l
 
 | Category | Count | Description |
 |---|---|---|
-| Agents | 15 | Role-based AI agents for specialized engineering tasks |
+| Agents | 18 | Role-based AI agents for specialized engineering tasks |
 | Lifecycle Skills | 46 | Phase-organized skills from planning to deployment |
 
 ---
@@ -42,6 +42,11 @@ Read-only multi-axis review of a diff, branch or PR: correctness, design, readab
 
 Read-only planner that maps all files affected by a planned change before implementation begins. Returns a context map listing primary files, secondary/dependency files, test coverage, relevant patterns, and a suggested implementation sequence to avoid cascading surprises.
 
+### FastAPI Expert
+**File:** `agents/fastapi-expert.agent.md`
+
+FastAPI specialist: async Python, Pydantic models, REST/OpenAPI design, SQLAlchemy, background jobs, SSE and production patterns. Implements changes directly unless asked for analysis only.
+
 ### Modernization Agent
 **File:** `agents/modernization.agent.md`
 
@@ -67,6 +72,11 @@ Engineers and validates high-quality prompts through systematic improvement cycl
 
 Analyzes and restructures existing prompts. Evaluates simplicity, chain-of-thought, structure, examples, complexity, specificity, and prioritization. Returns a detailed reasoning analysis followed by the full improved prompt verbatim.
 
+### Python Expert
+**File:** `agents/python-expert.agent.md`
+
+Python 3.10–3.14 expert: modern typing (PEP 695), async patterns, packaging with uv/poetry, Typer CLIs, pytest and quality tooling. Implements changes directly unless asked for analysis only.
+
 ### QA Subagent
 **File:** `agents/qa-subagent.agent.md`
 
@@ -86,6 +96,11 @@ Delivers production-ready code, executing the delegated task end to end without 
 **File:** `agents/specification.agent.md`
 
 Generates or updates AI-ready specification documents. Output is precise and unambiguous markdown saved under `/spec/` as `spec-[category]-[name].md`. Sections include: purpose/scope, definitions, requirements, interfaces, acceptance criteria, testing strategy, rationale, dependencies, examples, and validation criteria.
+
+### Streamlit Expert
+**File:** `agents/streamlit-expert.agent.md`
+
+Streamlit specialist: interactive data apps, session state, caching, layouts, widgets, multipage apps and deployment. Implements changes directly unless asked for analysis only.
 
 ### Tech Debt Remediation Plan
 **File:** `agents/tech-debt-remediation-plan.agent.md`

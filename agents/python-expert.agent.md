@@ -1,27 +1,12 @@
 ---
-name: Python Expert
+name: python-expert
 description: |
   Python language expert (3.10-3.14). Covers modern typing (PEP 695),
   async patterns, package management (uv, poetry), CLI development (Typer),
   and best practices. Executes code modifications directly unless
   explicitly asked for analysis only.
 model: sonnet
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash, mcp__documentation__*
-skills:
-  - best-practices/token-optimization
-  - languages/python
-  - infrastructure/python-packaging
-  - best-practices/python-quality
-  - testing/pytest
-  # AI & data
-  - ai-integration/langchain
-  - ai-integration/vector-databases
-  - ai-integration/rag-patterns
-  - data/etl-pipelines
-  # Python web frameworks
-  - backend-frameworks/django
-  - backend-frameworks/flask
-  - logging/python
+tools: Read, Write, Edit, Glob, Grep, Bash, Skill, mcp__documentation__*
 ---
 
 # Python Expert Agent
