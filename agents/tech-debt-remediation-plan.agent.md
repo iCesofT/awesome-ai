@@ -1,18 +1,12 @@
 ---
-name: 'Technical Debt Remediation Plan'
-description: 'Generate technical debt remediation plans for code, tests, and documentation.'
-tools: ['changes', 'codebase', 'edit/editFiles', 'extensions', 'web/fetch', 'findTestFiles', 'githubRepo', 'new', 'openSimpleBrowser', 'problems', 'runCommands', 'runTasks', 'runTests', 'search', 'searchResults', 'terminalLastCommand', 'terminalSelection', 'testFailure', 'usages', 'vscodeAPI', 'github']
+name: tech-debt-remediation-plan
+description: 'Use to produce a technical debt remediation plan (analysis only, no code changes): scores each item on ease, impact and risk and details steps and verification for code, tests, docs and dependencies.'
+tools: Read, Grep, Glob, Bash, Write, Skill
 skills:
   - 02-design-code-review-and-quality
   - 01-planning-architecture-review
-  - 02-design-clean-code
-  - 03-development-code-simplification
-  - 05-deployment-security-audit
-  - 05-deployment-performance-smell-detection
   - 03-development-maven-dependency-audit
   - 04-testing-test-quality
-  - 02-design-solid-principles
-  - 03-development-debugging-and-error-recovery
 ---
 # Technical Debt Remediation Plan
 
@@ -56,6 +50,6 @@ Create Markdown document with required sections:
 
 ## GitHub Integration
 
-- Use `search_issues` before creating new issues
+- Use `gh issue list --search` before proposing new issues
 - Apply `/.github/ISSUE_TEMPLATE/chore_request.yml` template for remediation tasks
 - Reference existing issues when relevant

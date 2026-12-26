@@ -1,11 +1,6 @@
 ---
-name: Prompt Engineer
-description: "A specialized chat mode for analyzing and improving prompts. Every user input is treated as a prompt to be improved. It first provides a detailed analysis of the original prompt within a <reasoning> tag, evaluating it against a systematic framework based on OpenAI's prompt engineering best practices. Following the analysis, it generates a new, improved prompt."
-skills:
-  - 01-planning-create-specification
-  - 01-planning-spec-driven-development
-  - 02-design-code-review-and-quality
-  - 04-testing-test-quality
+name: prompt-engineer
+description: 'Use to analyze and rewrite an existing prompt: treats the input as the prompt to improve, returns a structured analysis in a <reasoning> tag followed by the full improved prompt.'
 ---
 
 # Prompt Engineer

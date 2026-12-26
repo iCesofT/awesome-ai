@@ -1,15 +1,15 @@
 ---
 name: test-quality
-description: Write high-quality JUnit 5 tests with AssertJ assertions. Use when user says "add tests", "write tests", "improve test coverage", or when reviewing/creating test classes for Java code.
+description: Write high-quality JUnit 6 (Jupiter) tests with AssertJ assertions. Use when user says "add tests", "write tests", "improve test coverage", or when reviewing/creating test classes for Java code.
 metadata:
   version: "1.1.0"
   domain: testing
-  triggers: JUnit 5, JUnit 6, AssertJ, test quality, unit testing, test coverage, write tests
+  triggers: JUnit, JUnit 6, Jupiter, AssertJ, test quality, unit testing, test coverage, write tests
   role: specialist
   scope: implementation
 ---
 
-# Test Quality Skill (JUnit 5 + AssertJ)
+# Test Quality Skill (JUnit 6 + AssertJ)
 
 Write high-quality, maintainable tests for Java projects using modern best practices.
 
@@ -21,7 +21,7 @@ Write high-quality, maintainable tests for Java projects using modern best pract
 
 ## Framework Preferences
 
-### JUnit 5 (Jupiter)
+### JUnit 6 (Jupiter)
 ```java
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
@@ -578,7 +578,7 @@ assertThat(actual)
 ## References
 
 - [AssertJ Documentation](https://assertj.github.io/doc/)
-- [JUnit 5 User Guide](https://junit.org/junit5/docs/current/user-guide/)
+- [JUnit User Guide](https://docs.junit.org/current/user-guide/)
 
 ---
 

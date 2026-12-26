@@ -651,4 +651,4 @@ When reviewing code, check:
 
 - `design-patterns` - Implementation patterns (Factory, Strategy, Observer, etc.)
 - `clean-code` - Code-level principles (DRY, KISS, naming)
-- `java-code-review` - Comprehensive review checklist
+- `java-development` - Comprehensive review checklist

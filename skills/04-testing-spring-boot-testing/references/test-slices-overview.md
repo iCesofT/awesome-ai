@@ -108,7 +108,7 @@ class OrderIntegrationTest {
 
 1. **Using @SpringBootTest for everything** - Slows down your test suite unnecessarily
 2. **@WebMvcTest without mocking services** - Causes context loading failures
-3. **@DataJpaTest with @MockBean** - Defeats the purpose (you want real repositories)
+3. **@DataJpaTest with @MockitoBean** - Defeats the purpose (you want real repositories)
 4. **Multiple slices in one test** - Each slice is a separate test class
 
 ## Java 25 Features in Tests

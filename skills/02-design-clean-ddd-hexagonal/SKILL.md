@@ -1,4 +1,4 @@
-﻿---
+---
 name: clean-ddd-hexagonal
 description: Proactively apply when designing APIs, microservices, or scalable backend structure. Triggers on DDD, Clean Architecture, Hexagonal, ports and adapters, entities, value objects, domain events, CQRS, event sourcing, repository pattern, use cases, onion architecture, outbox pattern, aggregate root, anti-corruption layer. Use when working with domain models, aggregates, repositories, or bounded contexts. Clean Architecture + DDD + Hexagonal patterns for backend services, language-agnostic (Go, Rust, Python, TypeScript, Java, C#).
 metadata:
@@ -152,6 +152,7 @@ src/
 | [references/cqrs-events.md](references/cqrs-events.md) | Command/query separation, events |
 | [references/testing.md](references/testing.md) | Unit, integration, architecture tests |
 | [references/cheatsheet.md](references/cheatsheet.md) | Quick decision guide |
+| [references/troubleshooting.md](references/troubleshooting.md) | Symptoms of broken layering and how to fix them |
 
 ## Sources
 
@@ -179,6 +180,8 @@ src/
 ## Related Skills
 
 - `ddd-strategic-design` — Strategic patterns (bounded contexts, context maps) inform the module structure
+- `architecture-designer` — System-level architecture, NFRs and technology trade-offs
+- `microservices-patterns` — Sagas, service boundaries and inter-service communication
 - `spring-boot` — Multi-module Maven setup maps directly to the hexagonal module layout
 - `openapi-spec-generation` — REST adapter generated from OpenAPI spec using delegate pattern
 - `grpc-design` — gRPC adapter sharing the same application layer as the REST adapter

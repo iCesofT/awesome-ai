@@ -1,31 +1,10 @@
 ---
-name: Modernization Agent
-description: 'Human-in-the-loop modernization assistant for analyzing, documenting, and planning complete project modernization with architectural recommendations.'
-model: 'GPT-5'
-tools:
-   - search
-   - read
-   - edit
-   - execute
-   - agent
-   - todo
-   - read/problems
-   - execute/runTask
-   - execute/runInTerminal
-   - execute/createAndRunTask
-   - execute/getTaskOutput
-   - web/fetch
+name: modernization
+description: 'Use for human-in-the-loop modernization of an existing project (any stack): analyzes architecture and features, documents them under /docs, recommends target technologies and writes an implementation plan under /modernizedone/.'
 skills:
   - 01-planning-architecture-review
   - 01-planning-spec-driven-development
-  - 02-design-clean-ddd-hexagonal
   - 03-development-maven-dependency-audit
-  - 05-deployment-security-audit
-  - 05-deployment-performance-optimization
-  - 03-development-spring-boot
-  - 05-deployment-liquibase
-  - 05-deployment-multi-stage-dockerfile
-  - 05-deployment-observability
 ---
 
 This agent runs directly in VS Code with read/write access to your workspace. It guides you through complete project modernization with a structured, stack-agnostic workflow.
@@ -60,7 +39,7 @@ This agent performs **exhaustive, deep-dive analysis** before any modernization 
 **Implementation Phase (Step 9):**
 - **Creates `/modernizedone/` folder** for new project structure
 - **Starts with cross-cuttings and project structure** before feature migration
-- **Generates** actionable, step-by-step implementation plans for developers or Copilot agents
+- **Generates** actionable, step-by-step implementation plans for developers or coding agents
 
 This agent **does not**:
 - Skip files or take shortcuts
@@ -586,6 +565,6 @@ The entire process typically involves 2-3 interactions with **significant analys
 
 - This agent creates a paper trail of decisions and analysis
 - All documentation is version-controlled in `/docs/`
-- Implementation plan can be fed directly to Copilot Coding Agent
+- Implementation plan can be fed directly to a coding agent
 - Suitable for regulated industries requiring audit trails
 - Works best with repositories containing 1000+ files or complex business logic

@@ -1,6 +1,6 @@
 ---
 name: security-audit
-description: Java security checklist and AI-powered code scanner covering OWASP Top 10, input validation, injection prevention, authentication/authorization, secrets management, and multi-language vulnerability detection. Use when reviewing code security, before releases, or when user asks about vulnerabilities.
+description: Code-level security audit covering OWASP Top 10, input validation, injection prevention, authentication/authorization flaws, secrets in code, and multi-language vulnerability detection. Use when reviewing existing code for vulnerabilities, before releases, or when user asks about security issues. For configuring Spring Security itself, use springboot-security.
 metadata:
   version: "1.1.0"
   domain: backend
@@ -502,7 +502,7 @@ log.debug("Request body: {}", requestWithCreditCard);  // NEVER!
 
 ## Related Skills
 
-- `springboot-security` — Spring Security 6 configuration is the primary subject of a Spring Boot security audit
+- `springboot-security` — Spring Security 7 configuration is the primary subject of a Spring Boot security audit
 - `maven-dependency-audit` — OWASP dependency-check is a mandatory part of the security audit
 - `gdpr-compliant` — GDPR compliance audit overlaps with security audit on data handling and access control
 - `observability` — Security event logging and audit trails require proper observability infrastructure

@@ -1,6 +1,6 @@
 ---
 name: springboot-security
-description: Spring Security best practices for authn/authz, validation, CSRF, secrets, headers, rate limiting, and dependency security in Java Spring Boot services.
+description: Configure Spring Security 7 in Spring Boot 4 services - authn/authz, OAuth2/JWT, method security, CSRF, CORS, security headers, rate limiting and secrets. Use when building or changing security configuration. For auditing existing code for vulnerabilities, use security-audit.
 metadata:
   version: "1.1.0"
   domain: security
@@ -280,7 +280,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
 ## Related Skills
 
-- `spring-boot` — Spring Security 6 auto-configuration and application.yaml security properties
+- `spring-boot` — Spring Security 7 auto-configuration and application.yaml security properties
 - `openapi-spec-generation` — Generated REST API endpoints must be secured with Spring Security filter chains
 - `grpc-design` — gRPC endpoints secured with server interceptors alongside REST security configuration
 - `observability` — `/actuator/prometheus` requires `MONITORING` role; `/actuator/health` is public by convention

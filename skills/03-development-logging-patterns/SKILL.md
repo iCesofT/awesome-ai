@@ -50,7 +50,7 @@ Effective logging for Java applications with focus on structured, AI-parsable fo
 logging:
   structured:
     format:
-      console: logstash  # Spring Boot 3.4+
+      console: logstash
 
 # When YOU need to read logs manually:
 # Option 1: Use jq
@@ -106,11 +106,11 @@ AI can then:
 
 ---
 
-## Quick Setup (Spring Boot 3.4+)
+## Quick Setup (Spring Boot 4)
 
 ### Native Structured Logging
 
-Spring Boot 3.4+ has built-in support - no extra dependencies!
+Spring Boot has built-in structured logging (since 3.4) - no extra dependencies!
 
 ```yaml
 # application.yml
@@ -523,6 +523,6 @@ cat app.log | jq 'select(.requestId == "abc123") | {time: .timestamp, step: .ste
 
 ## Related Skills
 
-- `spring-boot-patterns` - Spring Boot configuration
+- `spring-boot` - Spring Boot configuration
 - `jpa-patterns` - Database logging (SQL queries)
-- Future: `observability-patterns` - Metrics, tracing, full observability
+- `observability` - Metrics, tracing, full observability

@@ -1,12 +1,6 @@
 ---
-name: Prompt Builder
-description: 'Expert prompt engineering and validation system for creating high-quality prompts - Brought to you by microsoft/edge-ai'
-tools: ['codebase', 'edit/editFiles', 'web/fetch', 'githubRepo', 'problems', 'runCommands', 'search', 'searchResults', 'terminalLastCommand', 'terminalSelection', 'usages', 'terraform', 'Microsoft Docs', 'context7']
-skills:
-  - 01-planning-create-specification
-  - 01-planning-spec-driven-development
-  - 02-design-code-review-and-quality
-  - 04-testing-test-quality
+name: prompt-builder
+description: 'Use to create or improve a prompt, instruction file or agent definition and validate it: alternates Prompt Builder and Prompt Tester personas over up to three research/test/improve cycles. Based on microsoft/edge-ai.'
 ---
 
 # Prompt Builder Instructions

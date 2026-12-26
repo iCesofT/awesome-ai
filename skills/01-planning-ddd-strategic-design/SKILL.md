@@ -27,7 +27,7 @@ Apply Domain-Driven Design strategic patterns to establish bounded contexts, cla
 ## When NOT to Use
 
 - The domain model is stable and boundaries are already well established
-- You need tactical code patterns only (use `architecture-patterns` instead)
+- You need tactical code patterns only (use `clean-ddd-hexagonal` instead)
 - The task is purely infrastructure or UI oriented with no domain logic
 
 ---
@@ -226,7 +226,7 @@ After running this skill, you should have:
 
 ## Limitations
 
-- This skill does not produce executable code; follow with `architecture-patterns` for tactical design
+- This skill does not produce executable code; follow with `clean-ddd-hexagonal` for tactical design
 - It cannot infer business truth without stakeholder input — validate subdomain classification with domain experts
 - Context boundaries must be confirmed in ADRs before implementation begins
 
@@ -234,8 +234,7 @@ After running this skill, you should have:
 
 ## Related Skills
 
-- `ddd-domain-expert` — Tactical DDD patterns: aggregates, value objects, repositories, domain events
-- `architecture-patterns` — Clean Architecture and Hexagonal Architecture implementation
+- `clean-ddd-hexagonal` — Tactical DDD (aggregates, value objects, repositories, domain events) with Clean/Hexagonal implementation
 - `architecture-adrs` — Capture the boundary decisions as Architecture Decision Records
 - `architecture-review` — Review an existing system against DDD strategic design principles
 - `clean-ddd-hexagonal` — Apply DDD tactical patterns within a hexagonal architecture

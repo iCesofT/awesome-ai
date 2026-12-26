@@ -464,4 +464,4 @@ security:
 - `spring-boot` — Spring Boot 4 module structure and controller configuration
 - `grpc-design` — gRPC service design alongside OpenAPI (dual adapter pattern)
 - `spec-driven-development` — Using OpenAPI specs to drive development from contracts
-- `springboot-security` — Securing generated API endpoints with Spring Security 6
+- `springboot-security` — Securing generated API endpoints with Spring Security 7

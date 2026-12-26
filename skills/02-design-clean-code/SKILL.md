@@ -563,4 +563,4 @@ When reviewing code, check:
 
 - `solid-principles` - Design principles for class structure
 - `design-patterns` - Common solutions to recurring problems
-- `java-code-review` - Comprehensive review checklist
+- `java-development` - Comprehensive review checklist

@@ -1,6 +1,6 @@
 ---
 name: spring-boot
-description: Spring Boot 4.x development - REST APIs, JPA, Security, Testing, and Cloud-native patterns with Java 25, Virtual Threads, and hexagonal architecture. Use for building enterprise Java microservices.
+description: Spring Boot 4.x development - REST APIs, JPA, Security, Testing, WebFlux and Spring Cloud patterns with Java 25, Virtual Threads, and hexagonal architecture. Use for building, configuring or debugging enterprise Java microservices, reactive endpoints, or Spring Cloud integration (config, discovery, gateway, resilience).
 metadata:
   version: "1.2.0"
   domain: backend
@@ -39,9 +39,19 @@ Enterprise Spring Boot 4.x development with Java 25, Virtual Threads, and hexago
 1. **Analyze** - Understand requirements, identify service boundaries, APIs, data models
 2. **Design** - Plan architecture (hexagonal recommended), confirm before coding
 3. **Implement** - Build with constructor injection, records for DTOs, virtual threads
-4. **Secure** - Add Spring Security 6, OAuth2, method security
+4. **Secure** - Add Spring Security 7, OAuth2, method security
 5. **Test** - Unit, integration (Testcontainers), BDD (Cucumber)
 6. **Deploy** - Configure health probes via Actuator; validate liveness/readiness
+
+## Reference Guide
+
+| Topic | Reference | Load When |
+|-------|-----------|-----------|
+| Reactive | `references/reactive-webflux.md` | WebFlux, Project Reactor, R2DBC |
+| Cloud Native | `references/cloud.md` | Spring Cloud Config, Discovery, Gateway, Resilience4j |
+| Data Access | skill `jpa-patterns` | Entities, N+1, transactions, projections |
+| Security | skill `springboot-security` | OAuth2, JWT, method security |
+| Testing | skill `spring-boot-testing` | Test slices, MockMvcTester, Testcontainers |
 
 ## Recommended Multi-module Structure
 
@@ -591,6 +601,6 @@ Java 25, Spring Boot 4.x, Virtual Threads (Project Loom), Spring gRPC, Spring Da
 - `liquibase` — Database schema migration with Liquibase 5 and DDL/DML separation
 - `spring-boot-testing` — `@WebMvcTest`, `@DataJpaTest`, Testcontainers integration tests
 - `bdd-patterns` — Cucumber 7 BDD acceptance tests in the application layer
-- `springboot-security` — Spring Security 6, JWT, OAuth2, and method-level authorization
+- `springboot-security` — Spring Security 7, JWT, OAuth2, and method-level authorization
 - `grpc-design` — gRPC service design with Protobuf and Spring gRPC
 - `clean-ddd-hexagonal` — Hexagonal architecture, ports & adapters, domain layer design

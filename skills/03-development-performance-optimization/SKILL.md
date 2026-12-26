@@ -320,7 +320,8 @@ npx lhci autorun
 
 ## See Also
 
-For detailed performance checklists, optimization commands, and anti-pattern reference, see `references/performance-checklist.md`.
+- `performance-smell-detection` — Java code-level performance smells
+- `jpa-patterns` and `sql-optimization` — database-bound bottlenecks
 
 
 ## Common Rationalizations

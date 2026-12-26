@@ -1,14 +1,10 @@
 ---
-name: 'Specification'
-description: 'Generate or update specification documents for new or existing functionality.'
-tools: ['changes', 'search/codebase', 'edit/editFiles', 'extensions', 'web/fetch', 'findTestFiles', 'githubRepo', 'new', 'openSimpleBrowser', 'problems', 'runCommands', 'runTasks', 'runTests', 'search', 'search/searchResults', 'runCommands/terminalLastCommand', 'runCommands/terminalSelection', 'testFailure', 'usages', 'vscodeAPI', 'microsoft.docs.mcp', 'github']
+name: specification
+description: 'Use to create or update an AI-ready specification for new or existing functionality: writes /spec/spec-<category>-<name>.md with requirements, interfaces, acceptance criteria and test strategy.'
 skills:
   - 01-planning-create-specification
   - 01-planning-spec-driven-development
   - 01-planning-openapi-spec-generation
-  - 01-planning-architecture-adrs
-  - 02-design-api-design
-  - 02-design-clean-ddd-hexagonal
 ---
 # Specification mode instructions
 

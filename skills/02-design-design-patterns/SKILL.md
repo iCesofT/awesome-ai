@@ -742,4 +742,4 @@ videoPlayer.play("movie.mp4");
 
 - `solid-principles` - Design principles that patterns help implement
 - `clean-code` - Code-level best practices
-- `spring-boot-patterns` - Spring-specific implementations
+- `spring-boot` - Spring-specific implementations

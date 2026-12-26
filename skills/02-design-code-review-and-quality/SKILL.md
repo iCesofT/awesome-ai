@@ -318,8 +318,8 @@ Part of code review is dependency review:
 ```
 ## See Also
 
-- For detailed security review guidance, see `references/security-checklist.md`
-- For performance review checks, see `references/performance-checklist.md`
+- `security-audit` — detailed security review checklist
+- `performance-smell-detection` and `performance-optimization` — performance review checks
 
 ## Common Rationalizations
 

@@ -540,6 +540,6 @@ setTimeout(callback, DEBOUNCE_DELAY_MS)
 
 - `code-review-and-quality` — Coding standards are the baseline against which code reviews are evaluated
 - `java-development` — Java 25-specific idioms, records, pattern matching, and Virtual Threads conventions
-- `conventional-commit` — Git commit message standards complement source code standards
+- `git-commit` — Git commit message standards complement source code standards
 - `maven-dependency-audit` — Spotless and SpotBugs enforce coding standards as part of the Maven build
 - `code-simplification` — Simplification is an application of coding standards: prefer clear over clever

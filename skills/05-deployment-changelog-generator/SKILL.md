@@ -346,7 +346,7 @@ List under "Changed" with original message:
 
 ## Related Skills
 
-- `conventional-commit` — Conventional commits are the structured input format that makes changelog generation possible
+- `git-commit` — Conventional commits are the structured input format that makes changelog generation possible
 - `git-commit` — Clean commit discipline (atomic commits, meaningful messages) directly improves changelog quality
 - `deployment-patterns` — Changelogs are published as part of the release pipeline alongside deployment artifacts
 - `architecture-adrs` — Notable architectural changes in the changelog should reference the corresponding ADR

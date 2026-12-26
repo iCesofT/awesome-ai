@@ -1,5 +1,5 @@
 ---
-name: java-code-review
+name: java-development
 description: Systematic code review for Java 25 with null safety, exception handling, concurrency, Virtual Threads, records, sealed classes, pattern matching, coding standards (naming, immutability, project structure), and performance checks.
 metadata:
   version: "1.1.0"
@@ -465,7 +465,7 @@ log.info("fetch_market slug=" + slug);  // Always evaluated even when level is d
 - Exception cases
 - Concurrent access (if applicable)
 - Uso de `@MockitoBean` (Spring Boot 4) en lugar de `@MockBean` (deprecado)
-- JUnit 5 + AssertJ para fluent assertions
+- JUnit 6 + AssertJ para fluent assertions
 - Mockito for mocking; avoid partial mocks where possible
 - Favor deterministic tests; no hidden sleeps
 

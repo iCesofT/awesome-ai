@@ -1,11 +1,8 @@
 ---
-name: ADR Generator
-description: Expert agent for creating comprehensive Architectural Decision Records (ADRs) with structured formatting optimized for AI consumption and human readability.
+name: adr-generator
+description: 'Use when an architectural decision must be recorded: writes a numbered, structured ADR under /docs/adr/ with context, decision, consequences and alternatives considered.'
 skills:
   - 01-planning-architecture-adrs
-  - 01-planning-openapi-spec-generation
-  - 01-planning-spec-driven-development
-  - 02-design-clean-ddd-hexagonal
 ---
 
 # ADR Generator Agent

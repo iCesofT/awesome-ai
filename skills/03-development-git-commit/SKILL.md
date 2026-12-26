@@ -1,6 +1,6 @@
 ---
 name: git-commit
-description: Generate conventional commit messages for Java projects. Use when user says "commit", "create commit", "commit changes", or after completing code changes that need to be committed.
+description: Generate Conventional Commits messages (types, scopes, breaking changes) with Java-oriented scope examples. Use when user says "commit", "create commit", "commit changes", writes a commit message, or after completing code changes that need to be committed.
 metadata:
   version: "1.1.0"
   domain: tools
@@ -246,7 +246,6 @@ Closes #999
 
 ## Related Skills
 
-- `conventional-commit` — Conventional commit format is the standard for structured, machine-readable commit messages
 - `changelog-generator` — Git history with conventional commits drives automated changelog generation
 - `code-review-and-quality` — Small, focused commits make code reviews faster and easier to revert
 - `deployment-patterns` — Clean git history (squash, tagging) supports reliable release automation

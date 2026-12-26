@@ -8,29 +8,39 @@ A curated collection of AI agents and skills for the full software development l
 
 | Category | Count | Description |
 |---|---|---|
-| Agents | 12 | Role-based AI agents for specialized engineering tasks |
-| Lifecycle Skills | 52 | Phase-organized skills from planning to deployment |
+| Agents | 15 | Role-based AI agents for specialized engineering tasks |
+| Lifecycle Skills | 46 | Phase-organized skills from planning to deployment |
 
 ---
 
 ## Agents
 
-Agents are self-contained prompt definitions that give an AI assistant a specialized role, workflow, and quality standards.
+Agents are self-contained prompt definitions that give an AI assistant a specialized role, workflow, and quality standards. Each agent preloads only the 1–4 skills central to its role and loads any other skill on demand with the Skill tool, keeping its starting context small.
 
 ### ADR Generator
 **File:** `agents/adr-generator.agent.md`
 
 Produces structured Architectural Decision Records (ADRs). Generates numbered markdown files under `/docs/adr/` with front matter, context, decision rationale, consequences, alternatives considered, implementation notes, and references. Includes a 13-point quality checklist.
 
+### Analizador de Arquitectura
+**File:** `agents/analizador-arquitectura.agent.md`
+
+Reverse-engineers a whole application from a `codegraph` graph or a tree-sitter index (falling back to direct exploration) and produces, in Spanish, C4 documentation up to the Components level (Mermaid and PlantUML) plus a DDD decomposition proposal: bounded contexts, aggregates, context map and migration plan.
+
 ### API Architect
 **File:** `agents/api-architect.agent.md`
 
 Designs and implements API connectivity layers. Takes a target language, endpoint URL, DTOs, and REST methods as input and returns full working code (no templates) organized in a three-layer architecture: service, manager, and resilience. Supports circuit breaker, bulkhead, throttling, and retry/backoff configuration.
 
+### Code Reviewer
+**File:** `agents/code-reviewer.agent.md`
+
+Read-only multi-axis review of a diff, branch or PR: correctness, design, readability, tests, security and performance. Reports findings by severity with `path:line` and a concrete failure scenario, separating bugs from suggestions.
+
 ### Context Architect
 **File:** `agents/context-architect.agent.md`
 
-Maps all files affected by a planned change before implementation begins. Produces a context map listing primary files, secondary/dependency files, test coverage, relevant patterns, and a suggested implementation sequence to avoid cascading surprises.
+Read-only planner that maps all files affected by a planned change before implementation begins. Returns a context map listing primary files, secondary/dependency files, test coverage, relevant patterns, and a suggested implementation sequence to avoid cascading surprises.
 
 ### Modernization Agent
 **File:** `agents/modernization.agent.md`
@@ -40,7 +50,7 @@ Guides a human-in-the-loop full project modernization. Supports any stack (.NET,
 ### PostgreSQL DBA
 **File:** `agents/postgresql-dba.agent.md`
 
-Manages and maintains PostgreSQL databases. Handles schema creation, query optimization, backups/restores, performance monitoring, and security. Requires the `ms-ossdata.vscode-pgsql` VS Code extension.
+Manages and maintains PostgreSQL databases through `psql` with connection settings taken from the environment. Handles schema review, query optimization, backups/restores, performance monitoring, and security; asks for confirmation before any DDL/DML.
 
 ### Principal Software Engineer
 **File:** `agents/principal-software-engineer.agent.md`
@@ -62,10 +72,15 @@ Analyzes and restructures existing prompts. Evaluates simplicity, chain-of-thoug
 
 Operates under the philosophy "assume it's broken until proven otherwise." Produces a test plan covering happy path, boundary, negative, error handling, concurrency, and security cases. Runs exploratory testing and delivers a structured findings report.
 
+### Security Reviewer
+**File:** `agents/security-reviewer.agent.md`
+
+Read-only security and privacy audit: OWASP Top 10, authn/authz, injection, secrets, Spring Security configuration, sensitive data in logs (IBAN, PAN, DNI, tokens) and GDPR handling of personal data. Never prints discovered secrets.
+
 ### Software Engineer Agent
 **File:** `agents/software-engineer.agent.md`
 
-Delivers production-ready code with zero-confirmation autonomous execution. Follows the testing pyramid (many unit → focused integration → few E2E). Process: Analyze → Design → Implement → Validate → Reflect → Handoff. Enforces SOLID, clean code, and comprehensive quality gates throughout.
+Delivers production-ready code, executing the delegated task end to end without pausing for confirmation while respecting the permission model, then handing back a documented result. Follows the testing pyramid (many unit → focused integration → few E2E). Process: Analyze → Design → Implement → Validate → Reflect → Handoff. Enforces SOLID, clean code, and comprehensive quality gates throughout.
 
 ### Specification
 **File:** `agents/specification.agent.md`
@@ -81,7 +96,7 @@ Produces a comprehensive technical debt analysis and remediation plan (analysis 
 
 ## Lifecycle Skills
 
-The `skills/` directory contains 52 skills organized by development phase. Each skill is a standalone folder with its own prompt definition, reference material, and examples.
+The `skills/` directory contains 46 skills organized by development phase. Each skill is a standalone folder with its own prompt definition, reference material, and examples.
 
 ### Phase 01 — Planning & Specification
 
@@ -89,12 +104,9 @@ The `skills/` directory contains 52 skills organized by development phase. Each 
 |---|---|
 | `01-planning-architecture-adrs` | Create and maintain Architectural Decision Records |
 | `01-planning-architecture-designer` | High-level system architecture and design guidance |
-| `01-planning-architecture-patterns` | Select and apply architectural patterns |
 | `01-planning-architecture-review` | Review existing architecture for gaps and risks |
-| `01-planning-backend-architect` | Backend architecture design and scalability patterns |
 | `01-planning-backend-patterns` | Identify appropriate backend patterns for requirements |
 | `01-planning-create-specification` | Author structured functional specifications |
-| `01-planning-ddd-domain-expert` | Apply DDD principles to model a domain |
 | `01-planning-ddd-strategic-design` | Define bounded contexts and subdomains |
 | `01-planning-microservices-patterns` | Design microservices architecture and communication patterns |
 | `01-planning-openapi-spec-generation` | Generate OpenAPI 3.1 specifications |
@@ -106,12 +118,11 @@ The `skills/` directory contains 52 skills organized by development phase. Each 
 |---|---|
 | `02-design-api-design` | Design RESTful and GraphQL APIs |
 | `02-design-clean-code` | Apply clean code principles to existing code |
-| `02-design-clean-ddd-hexagonal` | Combine Clean Architecture, DDD, and Hexagonal patterns |
+| `02-design-clean-ddd-hexagonal` | Tactical DDD with Clean Architecture and Hexagonal ports/adapters, CQRS and events |
 | `02-design-code-review-and-quality` | Conduct thorough code reviews |
 | `02-design-coding-standards` | Establish and enforce coding standards |
 | `02-design-design-patterns` | Apply GoF and enterprise design patterns |
 | `02-design-grpc-design` | Design gRPC services and protobuf schemas |
-| `02-design-java-architect` | Enterprise Java architecture patterns and design |
 | `02-design-solid-principles` | Apply SOLID principles to object-oriented code |
 
 ### Phase 03 — Development & Implementation
@@ -121,17 +132,19 @@ The `skills/` directory contains 52 skills organized by development phase. Each 
 | `03-development-caching-patterns` | Implement caching strategies (local, distributed, CDN) |
 | `03-development-code-simplification` | Simplify and reduce complexity in existing code |
 | `03-development-concurrency-review` | Identify and fix concurrency issues |
-| `03-development-conventional-commit` | Write structured git commit messages |
 | `03-development-debugging-and-error-recovery` | Debug and recover from errors systematically |
 | `03-development-error-handling-patterns` | Implement robust error handling |
-| `03-development-git-commit` | Manage git workflow and branching |
+| `03-development-git-commit` | Write Conventional Commits messages |
 | `03-development-java-development` | Java best practices and idiomatic code |
 | `03-development-java-sensitive-log-auditor` | Audit Java logs and exception messages to prevent sensitive data leakage |
 | `03-development-jpa-patterns` | JPA and Hibernate patterns and optimization |
 | `03-development-logging-patterns` | Implement structured and contextual logging |
 | `03-development-maven-dependency-audit` | Audit and update Maven dependencies |
-| `03-development-spring-boot` | Spring Boot development best practices |
-| `03-development-spring-boot-engineer` | Advanced Spring Boot engineering patterns and practices |
+| `03-development-performance-optimization` | Profile and optimize application performance |
+| `03-development-performance-smell-detection` | Detect performance anti-patterns in Java code |
+| `03-development-security-audit` | Audit code for security vulnerabilities (OWASP Top 10) |
+| `03-development-spring-boot` | Spring Boot 4 / Java 25 development, including WebFlux and Spring Cloud |
+| `03-development-springboot-security` | Configure Spring Security 7 in Spring Boot services |
 | `03-development-sql-code-review` | Review SQL for correctness and performance |
 | `03-development-sql-optimization` | Optimize slow SQL queries |
 
@@ -155,17 +168,13 @@ The `skills/` directory contains 52 skills organized by development phase. Each 
 | `05-deployment-liquibase` | Manage database schema migrations with Liquibase |
 | `05-deployment-multi-stage-dockerfile` | Build optimized multi-stage Docker images |
 | `05-deployment-observability` | Implement metrics, tracing, and alerting |
-| `05-deployment-performance-optimization` | Profile and optimize application performance |
-| `05-deployment-performance-smell-detection` | Detect performance anti-patterns in code |
-| `05-deployment-security-audit` | Audit code and infrastructure for security vulnerabilities |
-| `05-deployment-springboot-security` | Harden Spring Boot applications |
 
 ---
 
 ## Design Philosophy
 
 - **AI-ready:** All content uses structured, unambiguous, machine-parseable formats.
-- **Language-agnostic core:** Most skills work across Go, Rust, Python, TypeScript, Java, and C#.
+- **Java/Spring first:** Implementation skills target Java 25, Spring Boot 4 and JUnit 6; architecture, review and process skills are language-agnostic, and `backend-patterns` and `coding-standards` cover Node.js/TypeScript.
 - **DDD-centric:** Domain-Driven Design patterns are deeply integrated throughout.
 - **Working code only:** Agents produce full implementations, never placeholder templates.
 - **Security by design:** Security and GDPR compliance are first-class concerns, not afterthoughts.
@@ -173,9 +182,25 @@ The `skills/` directory contains 52 skills organized by development phase. Each 
 
 ---
 
+## Installation (Claude Code)
+
+```bash
+cp agents/*.agent.md ~/.claude/agents/
+cp -R skills/* ~/.claude/skills/
+```
+
+When a skill is renamed or removed here, delete its old directory from `~/.claude/skills/` as well.
+
+Agents preload the skills listed in their `skills:` frontmatter, referenced by skill directory name.
+
+---
+
 ## Contributing
 
-1. Place new agents under `agents/` as `<name>.agent.md`.
-2. Place skills specific to agents under `agents/skills/`.
-3. Place standalone lifecycle skills under `skills/<phase>-<name>/`.
-4. Follow the existing frontmatter and section structure so AI tools can parse them consistently.
+1. Place new agents under `agents/` as `<name>.agent.md`, with `name: <name>` in kebab-case matching the file name.
+2. Declare `tools:` only to restrict an agent (e.g. read-only planners); use Claude Code tool names (`Read`, `Grep`, `Glob`, `Bash`, `Edit`, `Write`). Omit it to inherit all tools.
+3. List preloaded skills in `skills:` using the skill directory name (`<phase>-<name>`).
+4. Place lifecycle skills under `skills/<phase>-<name>/SKILL.md`, with `name: <name>` matching the directory suffix, a `description` that says when to use it, and the `metadata` block used by the other skills.
+5. Every path cited from a `SKILL.md` (`references/`, `assets/`, `scripts/`) must exist, with exact case.
+6. List every agent and skill in this README.
+7. Run `ruby scripts/validate.rb` before committing; CI runs it on every push and pull request.
