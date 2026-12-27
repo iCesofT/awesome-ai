@@ -2,9 +2,9 @@
 name: ddd-strategic-design
 description: Design DDD strategic artifacts including subdomains, bounded contexts, ubiquitous language, and context maps for complex business domains.
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   domain: architecture
-  triggers: DDD, Domain-Driven Design, strategic design, subdomain, bounded context, ubiquitous language, context map, anti-corruption layer, ACL
+  triggers: DDD, Domain-Driven Design, strategic design, subdomain, bounded context, ubiquitous language, context map, anti-corruption layer, ACL, Context Mapper, CML
   role: architect
   scope: design
 ---
@@ -14,7 +14,7 @@ metadata:
 Apply Domain-Driven Design strategic patterns to establish bounded contexts, classify subdomains, and define the relationships between them before writing a single line of code.
 
 **Given:** a business domain description or existing system landscape.
-**Produces:** subdomain classification, bounded context catalog, ubiquitous language glossary, and context map with integration patterns.
+**Produces:** subdomain classification, bounded context catalog, ubiquitous language glossary, and context map with integration patterns, modeled in [Context Mapper](https://contextmapper.org/) CML when the landscape is non-trivial.
 
 ## When to Use
 
@@ -39,7 +39,8 @@ Apply Domain-Driven Design strategic patterns to establish bounded contexts, cla
 3. **Define bounded contexts** — draw consistency and ownership boundaries around each group; one team, one ubiquitous language
 4. **Build the glossary** — for each context, list canonical terms, anti-terms (terms to avoid or qualify), and how they differ from adjacent contexts
 5. **Map the context relationships** — identify integration patterns between contexts
-6. **Capture decisions in ADRs** — record why boundaries were drawn where they were before implementation begins
+6. **Model it in CML** — write the subdomains, context map and contexts as a Context Mapper model (`AS_IS` and `TO_BE`), validate it and generate the diagrams from it; see [references/context-mapper-cml.md](references/context-mapper-cml.md)
+7. **Capture decisions in ADRs** — record why boundaries were drawn where they were before implementation begins
 
 ---
 
@@ -164,6 +165,26 @@ For each bounded context, document:
 | **Published Language** | Upstream defines a standard message schema | Very loose coupling; event-driven |
 | **Anti-Corruption Layer (ACL)** | Integrating with external or legacy systems | Protects domain model from external noise |
 | **Conformist** | Downstream must adapt to upstream with no negotiation | Accept external model as-is |
+| **Partnership** | Two teams succeed or fail together and plan jointly | Coordinated releases, mutual dependency |
+
+### The Same Map in CML
+
+```cml
+ContextMap CommerceContextMap {
+  type = SYSTEM_LANDSCAPE
+  state = TO_BE
+  contains CatalogContext, SearchContext, OrdersContext, IdentityContext
+  contains PaymentsContext, ShippingContext
+
+  CatalogContext [U,PL]->[D] SearchContext
+  CatalogContext [U,OHS]->[D] OrdersContext
+  IdentityContext [SK]<->[SK] OrdersContext
+  PaymentsContext [U,OHS]->[D,ACL] OrdersContext
+  ShippingContext [U]->[D,CF] OrdersContext
+}
+```
+
+CML arrows always point from upstream to downstream, with the roles on each side: `[Orders] ──(anti-corruption layer)─► [Payments]` above becomes `PaymentsContext [U,OHS]->[D,ACL] OrdersContext`, because Orders depends on the Payments model and shields itself with the ACL.
 
 ---
 
@@ -208,6 +229,7 @@ After running this skill, you should have:
 - [ ] **Bounded context catalog** — responsibilities, non-responsibilities, key aggregates per context
 - [ ] **Ubiquitous language glossary** — canonical terms per context with anti-terms
 - [ ] **Context map diagram** (text-based or drawn) — contexts and their integration patterns
+- [ ] **CML model** (`*.cml`) — subdomains, context map and bounded contexts with key aggregates; validates without errors, diagrams generated from it
 - [ ] **ADRs** — one per significant boundary decision (e.g., why Payments is a generic subdomain)
 
 ---
@@ -221,6 +243,7 @@ After running this skill, you should have:
 | Too many generic subdomains | Building everything in-house | Re-evaluate; some things should be bought |
 | Skipping the glossary | "Order" means different things to different teams | Define terms before writing code |
 | Premature context splitting | Many tiny contexts with no clear boundary | Start coarse, split when friction emerges |
+| Hand-drawn map drifts from the model | Diagrams and catalog disagree | Keep the CML as source of truth and regenerate the diagrams |
 
 ---
 
@@ -237,4 +260,7 @@ After running this skill, you should have:
 - `clean-ddd-hexagonal` — Tactical DDD (aggregates, value objects, repositories, domain events) with Clean/Hexagonal implementation
 - `architecture-adrs` — Capture the boundary decisions as Architecture Decision Records
 - `architecture-review` — Review an existing system against DDD strategic design principles
-- `clean-ddd-hexagonal` — Apply DDD tactical patterns within a hexagonal architecture
+
+## References
+
+- [references/context-mapper-cml.md](references/context-mapper-cml.md) — CML syntax, generators, architectural refactorings and reverse engineering with Context Mapper

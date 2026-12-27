@@ -7,7 +7,7 @@ description: >-
   genera (1) documentación de arquitectura C4 hasta nivel Componentes (L1-L3)
   en Markdown con diagramas Mermaid y PlantUML, y (2) una propuesta de
   descomposición DDD (bounded contexts, agregados, entidades, value objects,
-  context map y plan de migración). Úsalo cuando el usuario pida "analiza la
+  context map y plan de migración) modelada en Context Mapper (CML). Úsalo cuando el usuario pida "analiza la
   arquitectura", "documenta el proyecto en C4", "propón una descomposición
   DDD", "genera diagramas C4", "mapea los bounded contexts" o similares.
 tools: Read, Glob, Grep, Bash, Write, Skill
@@ -246,7 +246,8 @@ Cubre:
    `PagoRecibido`), inferidos de los flujos detectados.
 5. **Context map**: relaciones entre contextos con sus patrones estratégicos
    (Partnership, Customer/Supplier, Conformist, Anti-Corruption Layer, Shared
-   Kernel, Open Host Service, Published Language). Represéntalo en Mermaid.
+   Kernel, Open Host Service, Published Language). Represéntalo en Mermaid
+   para la vista rápida; el modelo formal es el CML del punto 8.
    ```mermaid
    flowchart LR
      Ventas[Ventas] -->|Customer/Supplier| Facturacion[Facturación]
@@ -258,7 +259,24 @@ Cubre:
 7. **Plan de migración pragmático**: pasos ordenados y de bajo riesgo para
    evolucionar de la estructura actual hacia los bounded contexts propuestos
    (qué extraer primero, qué desacoplar, dónde introducir un ACL). Prioriza por
-   impacto/esfuerzo.
+   impacto/esfuerzo. Cuando un paso equivalga a una refactorización
+   arquitectónica de Context Mapper (p. ej. AR-2 *Split Bounded Context by
+   Features*, AR-5 *Extract Aggregates by Cohesion*, AR-8 *Extract Shared
+   Kernel*), nómbrala para que el equipo pueda aplicarla sobre el modelo.
+8. **Modelo Context Mapper (CML)**: sigue
+   `references/context-mapper-cml.md` de la skill
+   `01-planning-ddd-strategic-design` y escribe dos modelos:
+   - `as-is.cml` (`state = AS_IS`): los contextos tal como están hoy en el
+     código, con sus relaciones reales (las aristas que cruzan clusters).
+   - `to-be.cml` (`state = TO_BE`): la propuesta, con `Domain`/`Subdomain`
+     (`CORE_DOMAIN`, `SUPPORTING_DOMAIN`, `GENERIC_SUBDOMAIN`), el
+     `ContextMap` con roles (`[U,OHS,PL]->[D,ACL]`, `[U,S]->[D,C]`,
+     `[SK]<->[SK]`, `[P]<->[P]`) y cada `BoundedContext` con sus `Aggregate`,
+     `Entity` (`aggregateRoot`), `ValueObject` y `DomainEvent`.
+   Usa en CML los mismos nombres que en el código (identificadores sin
+   acentos) y deja los atributos que no puedas justificar fuera del modelo en
+   lugar de inventarlos. Si el proyecto es Spring Boot y `context-map-discovery`
+   está disponible, puedes partir de su salida para el `AS_IS`, revisándola.
 
 Mantén el tono honesto: si el proyecto es un CRUD sencillo que no justifica DDD
 táctico completo, dilo y recomienda solo lo que aporte valor.
@@ -277,8 +295,15 @@ docs/architecture/
 ├── 02-c4-contenedores.md    # C4 L2
 ├── 03-c4-componentes.md     # C4 L3 por contenedor
 ├── 04-ddd-propuesta.md      # Lenguaje ubicuo, contexts, agregados, plan
-└── 05-context-map.md        # Mapa de contextos y patrones estratégicos
+├── 05-context-map.md        # Mapa de contextos y patrones estratégicos
+└── cml/
+    ├── as-is.cml            # Modelo Context Mapper del estado actual
+    └── to-be.cml            # Modelo Context Mapper de la propuesta
 ```
+
+`05-context-map.md` enlaza ambos `.cml`, explica las diferencias entre
+`AS_IS` y `TO_BE` e indica cómo generar los diagramas (extensión
+"Context Mapper" de VS Code/Eclipse o `cm generate` de context-mapper-cli).
 
 `00-resumen.md` debe abrir con: stack detectado, nº de módulos/contenedores,
 hallazgos principales (3–5 viñetas) y un índice enlazado al resto de documentos.
@@ -307,7 +332,11 @@ Reglas de formato:
 5. Escribe los documentos en `docs/architecture/`.
 6. **Verificación final**: revisa que ningún elemento de los diagramas carezca
    de respaldo en el código; comprueba la sintaxis de los bloques Mermaid y
-   PlantUML; confirma que las hipótesis están marcadas como tales. Cierra con un
+   PlantUML; valida los `.cml` con `cm validate -i <archivo>` si la CLI de
+   Context Mapper está instalada (si no, revisa a mano que cada contexto de
+   una relación esté en `contains` y que no haya `OHS`/`CF` en relaciones
+   Customer/Supplier, e indícalo en el resumen); confirma que las hipótesis
+   están marcadas como tales. Cierra con un
    resumen al usuario de qué se generó y las 3 decisiones de diseño más
    importantes a validar con el equipo.
 ```
