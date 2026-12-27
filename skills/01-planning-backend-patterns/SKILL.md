@@ -266,6 +266,55 @@ async function getMarketWithCache(id: string): Promise<Market> {
 }
 ```
 
+### Two-Level Cache (in-process L1 + Redis L2)
+
+Only worth it with several instances, very hot keys and data that tolerates staleness up to the L1 TTL; see `caching-patterns` for the decision table. Keep L1 small and its TTL much shorter than L2, and broadcast invalidations so other instances drop their copy.
+
+```typescript
+import { LRUCache } from 'lru-cache'
+
+const INVALIDATIONS = 'cache-invalidations'
+
+class TwoLevelMarketCache {
+  private l1 = new LRUCache<string, Market>({ max: 1_000, ttl: 30_000 })
+
+  constructor(
+    private redis: RedisClient,
+    private subscriber: RedisClient,
+    private baseRepo: MarketRepository
+  ) {
+    this.subscriber.subscribe(INVALIDATIONS, (key) => this.l1.delete(key))
+  }
+
+  async findById(id: string): Promise<Market | null> {
+    const key = `market:${id}`
+    const local = this.l1.get(key)
+    if (local) return local
+
+    const remote = await this.redis.get(key)
+    if (remote) {
+      const market: Market = JSON.parse(remote)
+      this.l1.set(key, market)
+      return market
+    }
+
+    const market = await this.baseRepo.findById(id)
+    if (market) {
+      await this.redis.setex(key, 300, JSON.stringify(market))
+      this.l1.set(key, market)
+    }
+    return market
+  }
+
+  async invalidate(id: string): Promise<void> {
+    const key = `market:${id}`
+    await this.redis.del(key)
+    this.l1.delete(key)
+    await this.redis.publish(INVALIDATIONS, key)
+  }
+}
+```
+
 ## Error Handling Patterns
 
 ### Centralized Error Handler
@@ -611,3 +660,4 @@ export async function GET(request: Request) {
 - `error-handling-patterns` — Error handling is a cross-cutting backend concern shared across all patterns
 - `java-development` — Java-specific backend implementations: Virtual Threads, records, pattern matching
 - `spring-boot` — Spring Boot 4 is the reference backend framework for multi-module microservices
+- `caching-patterns` — When to use local (L1), distributed (L2) or two-level caches, and how to invalidate them
