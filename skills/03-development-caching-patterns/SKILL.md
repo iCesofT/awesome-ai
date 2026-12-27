@@ -310,7 +310,7 @@ public record ProductCacheDto(
     String name,
     BigDecimal price,
     String status
-) implements Serializable {}  // O solo Jackson annotations (sin implements Serializable)
+) implements Serializable {}  // Or Jackson annotations only (without implements Serializable)
 
 // Mapper
 @Mapper(componentModel = "spring")
@@ -345,7 +345,7 @@ redis:
 
 ---
 
-## Observabilidad: Cache Hit/Miss
+## Observability: Cache Hit/Miss
 
 With Spring Actuator and Micrometer, cache metrics are exposed automatically:
 
@@ -356,7 +356,7 @@ cache.puts{cache="products"}
 cache.evictions{cache="products"}
 ```
 
-Con Caffeine `recordStats()` activo:
+With Caffeine `recordStats()` enabled:
 
 ```java
 @Component

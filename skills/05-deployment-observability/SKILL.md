@@ -69,7 +69,7 @@ management:
 | `/actuator/prometheus` | Prometheus scrape endpoint |
 | `/actuator/info` | Build info (git commit, version) |
 
-### Security: Permitir health sin auth
+### Security: Allow health without auth
 
 ```java
 @Configuration
@@ -421,7 +421,7 @@ management:
 
 ---
 
-## Graceful Shutdown con Actuator
+## Graceful Shutdown with Actuator
 
 ```yaml
 server:

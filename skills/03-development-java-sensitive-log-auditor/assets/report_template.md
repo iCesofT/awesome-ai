@@ -1,146 +1,146 @@
-# Plantilla de informe
+# Report template
 
-Usa esta estructura para todos los informes de auditoría. Personaliza las secciones según los hallazgos reales.
+Use this structure for every audit report. Adapt the sections to the actual findings.
 
 ---
 
-# Auditoría de trazas sensibles — `<nombre del proyecto / módulo>`
+# Sensitive log audit — `<project / module name>`
 
-**Fecha**: `<YYYY-MM-DD>`
-**Alcance**: `<archivos / paquetes / branches revisados>`
-**Analista**: Claude (java-sensitive-log-auditor skill)
+**Date**: `<YYYY-MM-DD>`
+**Scope**: `<files / packages / branches reviewed>`
+**Analyst**: Claude (java-sensitive-log-auditor skill)
 
-## 1. Resumen ejecutivo
+## 1. Executive summary
 
-| Severidad | Hallazgos | Archivos afectados |
+| Severity | Findings | Affected files |
 |---|---|---|
-| 🔴 Crítica | N | N |
-| 🟠 Alta | N | N |
-| 🟡 Media | N | N |
-| 🔵 Baja | N | N |
+| 🔴 Critical | N | N |
+| 🟠 High | N | N |
+| 🟡 Medium | N | N |
+| 🔵 Low | N | N |
 | **Total** | **N** | **N** |
 
-**Principales riesgos identificados:**
+**Main risks identified:**
 
-- `<resumen en 3-5 bullets de los problemas sistémicos>`
+- `<3-5 bullet summary of the systemic problems>`
 
-**Cumplimiento potencialmente afectado:**
+**Compliance potentially affected:**
 
-- `<GDPR / PCI-DSS / HIPAA / LOPDGDD según aplique>`
+- `<GDPR / PCI-DSS / HIPAA / LOPDGDD as applicable>`
 
-**Veredicto**: `<APTO / APTO CON ACCIONES / NO APTO para producción>`
+**Verdict**: `<READY / READY WITH ACTIONS / NOT READY for production>`
 
 ---
 
-## 2. Hallazgos detallados
+## 2. Detailed findings
 
-### 🔴 H-001 — `<título corto descriptivo>`
+### 🔴 F-001 — `<short descriptive title>`
 
-- **Archivo**: `src/main/java/com/example/.../Xxx.java`
-- **Línea(s)**: 42-45
-- **Sink**: `log.info(...)` con concatenación
-- **Dato sensible**: PAN (número de tarjeta completo)
-- **Confianza**: Alta
-- **Cumplimiento**: PCI-DSS 3.3, GDPR Art. 32
+- **File**: `src/main/java/com/example/.../Xxx.java`
+- **Line(s)**: 42-45
+- **Sink**: `log.info(...)` with concatenation
+- **Sensitive data**: PAN (full card number)
+- **Confidence**: High
+- **Compliance**: PCI-DSS 3.3, GDPR Art. 32
 
-**Fragmento (con dato enmascarado para el informe):**
+**Snippet (with the data masked for the report):**
 
 ```java
-public void procesarPago(Pago pago) {
-    log.info("Procesando tarjeta " + pago.getCardNumber());  // ← fuga
-    //                                ^^^^^^^^^^^^^^^^^^^
-    // pago.getCardNumber() devuelve PAN completo (16 dígitos)
+public void processPayment(Payment payment) {
+    log.info("Processing card " + payment.getCardNumber());  // ← leak
+    //                             ^^^^^^^^^^^^^^^^^^^^^^^^
+    // payment.getCardNumber() returns the full PAN (16 digits)
 }
 ```
 
-**Por qué es un problema:**
+**Why it is a problem:**
 
-`<explicación breve — por qué este dato no puede ir al log en este nivel>`
+`<short explanation — why this data cannot go to the log at this level>`
 
-**Corrección propuesta:**
+**Proposed fix:**
 
 ```diff
- public void procesarPago(Pago pago) {
--    log.info("Procesando tarjeta " + pago.getCardNumber());
-+    log.info("Procesando tarjeta {}", SensitiveDataMask.maskPan(pago.getCardNumber()));
+ public void processPayment(Payment payment) {
+-    log.info("Processing card " + payment.getCardNumber());
++    log.info("Processing card {}", SensitiveDataMask.maskPan(payment.getCardNumber()));
  }
 ```
 
 ---
 
-### 🟠 H-002 — `<título>`
+### 🟠 F-002 — `<title>`
 
-`<mismo formato>`
-
----
-
-### 🟡 H-003 — `<título>`
-
-`<mismo formato>`
+`<same format>`
 
 ---
 
-## 3. Patrones sistémicos (refactors globales sugeridos)
+### 🟡 F-003 — `<title>`
 
-Problemas que aparecen en múltiples archivos y que merecen una acción transversal:
-
-### S-001 — `@Data` de Lombok sin exclusiones en entidades de dominio
-
-- **Afecta a**: `Customer.java`, `Account.java`, `Payment.java`, `User.java` (4 archivos)
-- **Propuesta**: añadir `@ToString(exclude = {...})` o migrar a `@ToString.Exclude` por campo.
-- **Prioridad**: Alta — cualquier `log.info("... {}", entity)` propaga el problema.
-
-### S-002 — Mensajes de excepción con datos de entrada
-
-- **Afecta a**: `ValidationService.java` (12 ocurrencias), `PaymentService.java` (7)
-- **Propuesta**: crear `ValidationException` con un `field` y un `reason` en lugar del valor crudo.
-
-### S-003 — `application-prod.properties` con niveles DEBUG
-
-- **Afecta a**: `application-prod.properties` línea 34
-- **Propuesta**: `logging.level.org.hibernate.SQL=WARN`, retirar `spring.jpa.show-sql=true`.
+`<same format>`
 
 ---
 
-## 4. Falsos positivos descartados
+## 3. Systemic patterns (suggested global refactors)
 
-Menciona los candidatos que analizaste pero descartaste, para que el revisor pueda verificar tu criterio:
+Problems that appear in several files and deserve a cross-cutting action:
 
-| Archivo | Línea | Por qué se descartó |
+### S-001 — Lombok `@Data` without exclusions on domain entities
+
+- **Affects**: `Customer.java`, `Account.java`, `Payment.java`, `User.java` (4 files)
+- **Proposal**: add `@ToString(exclude = {...})` or move to `@ToString.Exclude` per field.
+- **Priority**: High — any `log.info("... {}", entity)` spreads the problem.
+
+### S-002 — Exception messages with input data
+
+- **Affects**: `ValidationService.java` (12 occurrences), `PaymentService.java` (7)
+- **Proposal**: create a `ValidationException` with a `field` and a `reason` instead of the raw value.
+
+### S-003 — `application-prod.properties` with DEBUG levels
+
+- **Affects**: `application-prod.properties` line 34
+- **Proposal**: `logging.level.org.hibernate.SQL=WARN`, remove `spring.jpa.show-sql=true`.
+
+---
+
+## 4. Discarded false positives
+
+List the candidates you analyzed but discarded, so the reviewer can check your judgment:
+
+| File | Line | Why it was discarded |
 |---|---|---|
-| `IbanValidator.java` | 15 | Constante con regex, no un valor real |
-| `PaymentServiceTest.java` | 88 | Test unitario con PAN de prueba Visa (`4111111111111111`) |
+| `IbanValidator.java` | 15 | Regex constant, not a real value |
+| `PaymentServiceTest.java` | 88 | Unit test with the Visa test PAN (`4111111111111111`) |
 
 ---
 
-## 5. Recomendaciones generales
+## 5. General recommendations
 
-1. **Crear `SensitiveDataMask` utility class** si no existe (ver `remediation_patterns.md`).
-2. **Añadir tests que validen** que ciertos logs no contienen patrones sensibles (ej: `assertThat(logCapturer.getLogs()).doesNotContain(iban)`).
-3. **Configurar filtro de Logback/Log4j2** como red de seguridad (no como solución primaria).
-4. **Code review obligatorio** para PRs que toquen `*Service.java`, `*Controller.java` y entidades.
-5. **Considerar herramientas estáticas**: SpotBugs con plugin `find-sec-bugs`, PMD con regla custom, SonarQube regla `S6437`.
-
----
-
-## 6. Checklist para el equipo
-
-- [ ] Revisar los H-001 a H-N críticos antes del próximo deploy.
-- [ ] Aplicar los refactors sistémicos S-001 a S-N en las próximas 2 semanas.
-- [ ] Añadir al `CONTRIBUTING.md` la regla: "No loguear entidades de dominio completas".
-- [ ] Formación breve al equipo sobre logging seguro (1h).
+1. **Create a `SensitiveDataMask` utility class** if it does not exist (see `remediation_patterns.md`).
+2. **Add tests that check** that certain logs do not contain sensitive patterns (e.g. `assertThat(logCapturer.getLogs()).doesNotContain(iban)`).
+3. **Configure a Logback/Log4j2 filter** as a safety net (not as the primary solution).
+4. **Mandatory code review** for PRs touching `*Service.java`, `*Controller.java` and entities.
+5. **Consider static analysis tools**: SpotBugs with the `find-sec-bugs` plugin, PMD with a custom rule, SonarQube rule `S6437`.
 
 ---
 
-## Anexo A — Metodología
+## 6. Team checklist
 
-Esta auditoría se realizó analizando:
+- [ ] Review the critical F-001 to F-N before the next deploy.
+- [ ] Apply the systemic refactors S-001 to S-N within the next 2 weeks.
+- [ ] Add the rule "Do not log whole domain entities" to `CONTRIBUTING.md`.
+- [ ] Short team training on secure logging (1h).
+
+---
+
+## Appendix A — Methodology
+
+This audit analyzed:
 
 - Loggers: SLF4J, Log4j, Log4j2, JUL.
-- Salidas directas: `System.out`, `System.err`, `printStackTrace()`.
-- `toString()` de entidades y DTOs (Lombok `@Data`, `@ToString`, records).
-- Mensajes de excepción con concatenación de variables.
+- Direct output: `System.out`, `System.err`, `printStackTrace()`.
+- `toString()` of entities and DTOs (Lombok `@Data`, `@ToString`, records).
+- Exception messages concatenating variables.
 - `MDC` / `ThreadContext`.
-- Configuración de logging (`application*.properties`, `logback*.xml`, `log4j2.xml`).
+- Logging configuration (`application*.properties`, `logback*.xml`, `log4j2.xml`).
 
-**Limitaciones**: este análisis es estático y textual. No ejecuta el código ni sigue el flujo de datos en runtime. Un dato que entra en una variable con nombre neutro ("data", "value") puede contener información sensible y pasar inadvertido. Los hallazgos son candidatos de alta probabilidad — cada uno requiere validación por alguien con conocimiento del dominio.
+**Limitations**: this analysis is static and textual. It does not run the code or follow the data flow at runtime. Data stored in a variable with a neutral name ("data", "value") may contain sensitive information and go unnoticed. The findings are high-probability candidates — each one needs validation by someone with domain knowledge.

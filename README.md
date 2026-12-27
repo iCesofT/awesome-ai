@@ -22,15 +22,15 @@ Agents are self-contained prompt definitions that give an AI assistant a special
 
 Produces structured Architectural Decision Records (ADRs). Generates numbered markdown files under `/docs/adr/` with front matter, context, decision rationale, consequences, alternatives considered, implementation notes, and references. Includes a 13-point quality checklist.
 
-### Analizador de Arquitectura
-**File:** `agents/analizador-arquitectura.agent.md`
-
-Reverse-engineers a whole application from a `codegraph` graph or a tree-sitter index (falling back to direct exploration) and produces, in Spanish, C4 documentation up to the Components level (Mermaid and PlantUML) plus a DDD decomposition proposal: bounded contexts, aggregates, context map and migration plan, with AS_IS and TO_BE models in Context Mapper CML.
-
 ### API Architect
 **File:** `agents/api-architect.agent.md`
 
 Designs and implements API connectivity layers. Takes a target language, endpoint URL, DTOs, and REST methods as input and returns full working code (no templates) organized in a three-layer architecture: service, manager, and resilience. Supports circuit breaker, bulkhead, throttling, and retry/backoff configuration.
+
+### Architecture Analyzer
+**File:** `agents/architecture-analyzer.agent.md`
+
+Reverse-engineers a whole application from a `codegraph` graph or a tree-sitter index (falling back to direct exploration) and produces C4 documentation up to the Components level (Mermaid and PlantUML) plus a DDD decomposition proposal: bounded contexts, aggregates, context map and migration plan, with AS_IS and TO_BE models in Context Mapper CML.
 
 ### Code Reviewer
 **File:** `agents/code-reviewer.agent.md`

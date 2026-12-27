@@ -116,25 +116,25 @@ src/test/java/...  ← Mirrors main structure
 
 ### 1. Java 25 Modern Features
 
-**Records para DTOs/Value Objects:**
+**Records for DTOs/Value Objects:**
 ```java
-// ❌ Clase mutable innecesaria
+// ❌ Unnecessary mutable class
 public class ProductRequest {
     private String name;
     private BigDecimal price;
     // getters, setters, equals, hashCode, toString...
 }
 
-// ✅ Record inmutable, compacto
+// ✅ Immutable, compact record
 public record ProductRequest(
     @NotBlank String name,
     @DecimalMin("0.0") BigDecimal price
 ) {}
 ```
 
-**Pattern Matching para instanceof:**
+**Pattern Matching for instanceof:**
 ```java
-// ❌ Cast manual redundante
+// ❌ Redundant manual cast
 if (shape instanceof Circle) {
     Circle circle = (Circle) shape;
     return circle.radius() * 2;
@@ -146,9 +146,9 @@ if (shape instanceof Circle c) {
 }
 ```
 
-**Switch Expressions con Sealed Classes:**
+**Switch Expressions with Sealed Classes:**
 ```java
-// ✅ Switch exhaustivo con sealed hierarchy
+// ✅ Exhaustive switch over a sealed hierarchy
 sealed interface Shape permits Circle, Rectangle, Triangle {}
 
 double area = switch (shape) {
@@ -156,7 +156,7 @@ double area = switch (shape) {
     case Rectangle r -> r.width() * r.height();
     case Triangle t  -> 0.5 * t.base() * t.height();
 };
-// El compilador verifica exhaustividad
+// The compiler checks exhaustiveness
 ```
 
 **Text Blocks (Java 15+):**
@@ -464,8 +464,8 @@ log.info("fetch_market slug=" + slug);  // Always evaluated even when level is d
 - Empty collections
 - Exception cases
 - Concurrent access (if applicable)
-- Uso de `@MockitoBean` (Spring Boot 4) en lugar de `@MockBean` (deprecado)
-- JUnit 6 + AssertJ para fluent assertions
+- Use `@MockitoBean` (Spring Boot 4) instead of the deprecated `@MockBean`
+- JUnit 6 + AssertJ for fluent assertions
 - Mockito for mocking; avoid partial mocks where possible
 - Favor deterministic tests; no hidden sleeps
 

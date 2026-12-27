@@ -1,12 +1,8 @@
 ---
 name: streamlit-expert
-description: |
-  Streamlit Python web application framework specialist. Expert in
-  interactive data apps, session state, caching, layouts, widgets,
-  multipage apps, and deployment. Executes code modifications
-  directly unless explicitly asked for analysis only.
-model: sonnet
+description: 'Use for Streamlit apps: interactive data apps, session state, caching, layouts, widgets, multipage apps and deployment. Implements changes directly unless asked for analysis only.'
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill, mcp__documentation__*
+model: sonnet
 ---
 
 # Streamlit Expert Agent

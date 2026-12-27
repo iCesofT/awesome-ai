@@ -1,213 +1,213 @@
-# Catálogo de datos sensibles
+# Sensitive data catalog
 
-Referencia de los tipos de datos que esta skill considera sensibles, con su formato, validación, regulación aplicable y severidad recomendada.
+Reference of the data types this skill treats as sensitive, with their format, validation, applicable regulation and recommended severity.
 
-## Tabla de contenidos
+## Table of contents
 
-1. [Datos financieros](#datos-financieros)
-2. [Identificación personal — España/UE](#identificación-españaue)
-3. [Identificación personal — Internacional](#identificación-internacional)
-4. [Credenciales y secretos](#credenciales)
-5. [PII general](#pii-general)
-6. [Categorías especiales GDPR Art. 9](#categorías-especiales)
+1. [Financial data](#financial-data)
+2. [Personal identification — Spain/EU](#identification-spaineu)
+3. [Personal identification — International](#identification-international)
+4. [Credentials and secrets](#credentials)
+5. [General PII](#general-pii)
+6. [GDPR Art. 9 special categories](#special-categories)
 
 ---
 
-## Datos financieros
+## Financial data
 
 ### IBAN (International Bank Account Number)
 
-- **Formato**: `[A-Z]{2}\d{2}[A-Z0-9]{11,30}` — 2 letras país + 2 dígitos control + BBAN.
-- **Longitud por país**: España 24, Francia 27, Alemania 22, Italia 27, Reino Unido 22...
-- **Validación**: mover los 4 primeros caracteres al final, convertir letras a números (A=10, B=11, ..., Z=35), calcular `MOD 97 == 1`.
-- **Severidad**: 🟠 ALTA.
-- **Regulación**: GDPR (dato personal identificativo), PSD2 (Payment Services Directive).
-- **Enmascarado típico**: mostrar país + últimos 4 dígitos: `ES**...**1332`.
+- **Format**: `[A-Z]{2}\d{2}[A-Z0-9]{11,30}` — 2 country letters + 2 check digits + BBAN.
+- **Length by country**: Spain 24, France 27, Germany 22, Italy 27, United Kingdom 22...
+- **Validation**: move the first 4 characters to the end, convert letters to numbers (A=10, B=11, ..., Z=35), compute `MOD 97 == 1`.
+- **Severity**: 🟠 HIGH.
+- **Regulation**: GDPR (identifying personal data), PSD2 (Payment Services Directive).
+- **Typical masking**: show country + last 4 digits: `ES**...**1332`.
 
-### PAN (Primary Account Number, número de tarjeta)
+### PAN (Primary Account Number, card number)
 
-- **Formato**: 13-19 dígitos, posiblemente con espacios o guiones cada 4.
-- **Validación**: **obligatorio algoritmo de Luhn** — sin él los FP se multiplican.
-- **Reglas BIN** (primeros dígitos identifican emisor):
-  - Visa: 4xxx, longitud 13/16/19
-  - Mastercard: 51-55 o 2221-2720, longitud 16
-  - Amex: 34 o 37, longitud 15
-  - Discover: 6011, 65, 644-649, longitud 16
-  - JCB: 35xx, longitud 16-19
-- **Severidad**: 🔴 CRÍTICA (PAN completo en log).
-- **Regulación**: PCI-DSS Requisito 3.3 (no mostrar PAN completo), GDPR.
-- **Enmascarado PCI-compliant**: máximo BIN (6 primeros) + últimos 4: `453914******6467`. Si no necesitas los 6 primeros, mejor sólo últimos 4: `************6467`.
+- **Format**: 13-19 digits, possibly with spaces or dashes every 4.
+- **Validation**: **the Luhn algorithm is mandatory** — without it false positives multiply.
+- **BIN rules** (the first digits identify the issuer):
+  - Visa: 4xxx, length 13/16/19
+  - Mastercard: 51-55 or 2221-2720, length 16
+  - Amex: 34 or 37, length 15
+  - Discover: 6011, 65, 644-649, length 16
+  - JCB: 35xx, length 16-19
+- **Severity**: 🔴 CRITICAL (full PAN in a log).
+- **Regulation**: PCI-DSS Requirement 3.3 (do not display the full PAN), GDPR.
+- **PCI-compliant masking**: at most BIN (first 6) + last 4: `453914******6467`. If you do not need the first 6, prefer last 4 only: `************6467`.
 
 ### CVV / CVC / CVV2
 
-- **Formato**: 3 dígitos (Visa/MC) o 4 (Amex).
-- **Validación**: sólo por nombre de variable; por formato es indistinguible.
-- **Severidad**: 🔴 CRÍTICA siempre.
-- **Regulación**: PCI-DSS Requisito 3.2 — **prohibido almacenar CVV** tras autorización. Loguearlo es violación directa.
-- **Enmascarado**: nunca loguear. Punto.
+- **Format**: 3 digits (Visa/MC) or 4 (Amex).
+- **Validation**: by variable name only; by format it is indistinguishable.
+- **Severity**: 🔴 CRITICAL always.
+- **Regulation**: PCI-DSS Requirement 3.2 — **storing the CVV after authorization is forbidden**. Logging it is a direct violation.
+- **Masking**: never log it. Period.
 
 ### SWIFT / BIC
 
-- **Formato**: `[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?` — 8 u 11 caracteres.
-- **Severidad**: 🟡 MEDIA (menos identificativo que IBAN, pero combinado con cuenta es sensible).
-- **Regulación**: GDPR.
+- **Format**: `[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?` — 8 or 11 characters.
+- **Severity**: 🟡 MEDIUM (less identifying than IBAN, but sensitive when combined with an account).
+- **Regulation**: GDPR.
 
-### Fecha de caducidad de tarjeta
+### Card expiration date
 
-- **Formato**: MM/YY o MM/YYYY.
-- **Severidad**: 🟠 ALTA (combinada con PAN aumenta el riesgo de fraude).
-- **Regulación**: PCI-DSS — categoría "cardholder data".
-
----
-
-## Identificación España/UE
-
-### DNI (Documento Nacional de Identidad, España)
-
-- **Formato**: 8 dígitos + 1 letra. Regex: `\d{8}[A-HJ-NP-TV-Z]`.
-- **Validación**: letra = `"TRWAGMYFPDXBNJZSQVHLCKE".charAt(numero % 23)`.
-- **Severidad**: 🟠 ALTA.
-- **Regulación**: GDPR, LOPDGDD (ley española).
-- **Enmascarado típico**: `***5678A` o `12345***A`.
-
-### NIE (Número de Identidad de Extranjero, España)
-
-- **Formato**: letra inicial (X, Y, Z) + 7 dígitos + letra control. Regex: `[XYZ]\d{7}[A-HJ-NP-TV-Z]`.
-- **Validación**: X→0, Y→1, Z→2, luego `MOD 23` como DNI.
-- **Severidad**: 🟠 ALTA.
-- **Regulación**: GDPR, LOPDGDD.
-
-### NIF (personas jurídicas, antes CIF)
-
-- **Formato**: letra organización + 7 dígitos + dígito/letra control. Regex: `[ABCDEFGHJNPQRSUVW]\d{7}[0-9A-J]`.
-- **Severidad**: 🟡 MEDIA (dato empresarial, menos sensible).
-
-### Número de Seguridad Social (España)
-
-- **Formato**: 12 dígitos agrupados como `AA 12345678 CC` (provincia + número + control).
-- **Severidad**: 🟠 ALTA (da acceso a historial laboral y sanitario).
-- **Regulación**: GDPR Art. 9 si se correlaciona con datos sanitarios.
-
-### Pasaporte español
-
-- **Formato**: 3 letras + 6 dígitos. Regex: `[A-Z]{3}\d{6}`.
-- **Severidad**: 🟠 ALTA.
+- **Format**: MM/YY or MM/YYYY.
+- **Severity**: 🟠 HIGH (combined with the PAN it increases fraud risk).
+- **Regulation**: PCI-DSS — "cardholder data" category.
 
 ---
 
-## Identificación Internacional
+## Identification Spain/EU
+
+### DNI (Documento Nacional de Identidad, Spain)
+
+- **Format**: 8 digits + 1 letter. Regex: `\d{8}[A-HJ-NP-TV-Z]`.
+- **Validation**: letter = `"TRWAGMYFPDXBNJZSQVHLCKE".charAt(number % 23)`.
+- **Severity**: 🟠 HIGH.
+- **Regulation**: GDPR, LOPDGDD (Spanish law).
+- **Typical masking**: `***5678A` or `12345***A`.
+
+### NIE (Número de Identidad de Extranjero, Spain)
+
+- **Format**: initial letter (X, Y, Z) + 7 digits + check letter. Regex: `[XYZ]\d{7}[A-HJ-NP-TV-Z]`.
+- **Validation**: X→0, Y→1, Z→2, then `MOD 23` as for the DNI.
+- **Severity**: 🟠 HIGH.
+- **Regulation**: GDPR, LOPDGDD.
+
+### NIF (legal entities, formerly CIF)
+
+- **Format**: organization letter + 7 digits + check digit/letter. Regex: `[ABCDEFGHJNPQRSUVW]\d{7}[0-9A-J]`.
+- **Severity**: 🟡 MEDIUM (business data, less sensitive).
+
+### Social Security number (Spain)
+
+- **Format**: 12 digits grouped as `AA 12345678 CC` (province + number + check).
+- **Severity**: 🟠 HIGH (gives access to employment and health history).
+- **Regulation**: GDPR Art. 9 if correlated with health data.
+
+### Spanish passport
+
+- **Format**: 3 letters + 6 digits. Regex: `[A-Z]{3}\d{6}`.
+- **Severity**: 🟠 HIGH.
+
+---
+
+## Identification International
 
 ### SSN (Social Security Number, US)
 
-- **Formato**: `\d{3}-\d{2}-\d{4}` o 9 dígitos sin separador.
-- **Severidad**: 🔴 CRÍTICA (robo de identidad directo en US).
-- **Regulación**: Fair Credit Reporting Act, GLBA.
+- **Format**: `\d{3}-\d{2}-\d{4}` or 9 digits without separators.
+- **Severity**: 🔴 CRITICAL (direct identity theft in the US).
+- **Regulation**: Fair Credit Reporting Act, GLBA.
 
-### CURP (México)
+### CURP (Mexico)
 
-- **Formato**: 18 caracteres alfanuméricos con estructura específica.
-- **Severidad**: 🟠 ALTA.
+- **Format**: 18 alphanumeric characters with a specific structure.
+- **Severity**: 🟠 HIGH.
 
-### CPF (Brasil)
+### CPF (Brazil)
 
-- **Formato**: `\d{3}\.\d{3}\.\d{3}-\d{2}`.
-- **Severidad**: 🟠 ALTA.
-- **Regulación**: LGPD (ley brasileña equivalente a GDPR).
+- **Format**: `\d{3}\.\d{3}\.\d{3}-\d{2}`.
+- **Severity**: 🟠 HIGH.
+- **Regulation**: LGPD (Brazilian law equivalent to GDPR).
 
 ### National Insurance Number (UK)
 
-- **Formato**: `[A-Z]{2}\d{6}[A-Z]`.
-- **Severidad**: 🟠 ALTA.
+- **Format**: `[A-Z]{2}\d{6}[A-Z]`.
+- **Severity**: 🟠 HIGH.
 
 ---
 
-## Credenciales
+## Credentials
 
-### Contraseñas en texto plano
+### Plain-text passwords
 
-- **Detección**: nombre de variable (`password`, `pwd`, `passwd`, `clave`, `contrasena`).
-- **Severidad**: 🔴 CRÍTICA **siempre**, sin excepciones.
-- **Regulación**: todas. Violación directa de OWASP ASVS V7.
-- **Regla**: nunca, jamás, bajo ninguna circunstancia debe aparecer en un log, ni en DEBUG.
+- **Detection**: variable name (`password`, `pwd`, `passwd`, `clave`, `contrasena`).
+- **Severity**: 🔴 CRITICAL **always**, no exceptions.
+- **Regulation**: all of them. Direct violation of OWASP ASVS V7.
+- **Rule**: must never, under any circumstances, appear in a log, not even at DEBUG.
 
-### Tokens de acceso (Bearer, JWT, OAuth)
+### Access tokens (Bearer, JWT, OAuth)
 
 - **JWT**: `eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+`.
-- **Bearer**: contexto `Authorization: Bearer xxxxx`.
-- **Severidad**: 🔴 CRÍTICA (equivale a credencial activa).
-- **Nota**: aunque estén firmados y tengan expiración, durante su TTL son equivalentes a contraseña.
+- **Bearer**: context `Authorization: Bearer xxxxx`.
+- **Severity**: 🔴 CRITICAL (equivalent to an active credential).
+- **Note**: even if signed and expiring, during their TTL they are equivalent to a password.
 
 ### API Keys
 
-- **Patrones conocidos**:
+- **Known patterns**:
   - AWS: `AKIA[0-9A-Z]{16}`
   - Stripe: `sk_live_[0-9a-zA-Z]{24}`, `pk_live_...`
   - GitHub: `ghp_[A-Za-z0-9]{36}`, `gho_`, `ghu_`, `ghs_`, `ghr_`
   - Google: `AIza[0-9A-Za-z\-_]{35}`
   - Slack: `xox[baprs]-[0-9a-zA-Z-]+`
-- **Severidad**: 🔴 CRÍTICA.
+- **Severity**: 🔴 CRITICAL.
 
-### Claves privadas
+### Private keys
 
-- **Detección**: bloques `-----BEGIN RSA PRIVATE KEY-----`, `-----BEGIN PRIVATE KEY-----`, `-----BEGIN EC PRIVATE KEY-----`.
-- **Severidad**: 🔴 CRÍTICA.
+- **Detection**: blocks `-----BEGIN RSA PRIVATE KEY-----`, `-----BEGIN PRIVATE KEY-----`, `-----BEGIN EC PRIVATE KEY-----`.
+- **Severity**: 🔴 CRITICAL.
 
 ### Client Secret / Consumer Secret
 
-- **Detección**: por nombre (`clientSecret`, `consumerSecret`, `oauthSecret`).
-- **Severidad**: 🔴 CRÍTICA.
+- **Detection**: by name (`clientSecret`, `consumerSecret`, `oauthSecret`).
+- **Severity**: 🔴 CRITICAL.
 
 ---
 
-## PII general
+## General PII
 
 ### Email
 
-- **Formato**: `[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}`.
-- **Severidad**: 🟡 MEDIA aislado, 🟠 ALTA combinado con otros datos.
-- **Regulación**: GDPR — dato personal directamente identificativo.
-- **Enmascarado**: `j***@dominio.com`.
+- **Format**: `[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}`.
+- **Severity**: 🟡 MEDIUM alone, 🟠 HIGH combined with other data.
+- **Regulation**: GDPR — directly identifying personal data.
+- **Masking**: `j***@domain.com`.
 
-### Teléfono
+### Phone number
 
-- **Severidad**: 🟡 MEDIA.
-- **Regulación**: GDPR.
+- **Severity**: 🟡 MEDIUM.
+- **Regulation**: GDPR.
 
-### Dirección postal
+### Postal address
 
-- **Detección**: difícil por formato. Buscar por nombre de variable.
-- **Severidad**: 🟡 MEDIA, 🟠 ALTA si es domicilio privado + nombre.
-- **Regulación**: GDPR.
+- **Detection**: hard by format. Search by variable name.
+- **Severity**: 🟡 MEDIUM, 🟠 HIGH if it is a private home address + name.
+- **Regulation**: GDPR.
 
-### Fecha de nacimiento
+### Date of birth
 
-- **Severidad**: 🟡 MEDIA. Combinada con ubicación y género da re-identificación ≈87% (estudio Sweeney).
-- **Regulación**: GDPR.
+- **Severity**: 🟡 MEDIUM. Combined with location and gender it allows ≈87% re-identification (Sweeney study).
+- **Regulation**: GDPR.
 
-### Dirección IP
+### IP address
 
-- **Severidad**: 🔵 BAJA aislada, 🟡 MEDIA combinada.
-- **Regulación**: GDPR (considerada PII por el TJUE en Breyer vs. Alemania, 2016).
+- **Severity**: 🔵 LOW alone, 🟡 MEDIUM combined.
+- **Regulation**: GDPR (considered personal data by the CJEU in Breyer v. Germany, 2016).
 
-### Geolocalización precisa (lat/lon)
+### Precise geolocation (lat/lon)
 
-- **Severidad**: 🟡 MEDIA, 🟠 ALTA si es precisa (>3 decimales) y persistente.
-- **Regulación**: GDPR Art. 4.
+- **Severity**: 🟡 MEDIUM, 🟠 HIGH if precise (>3 decimals) and persistent.
+- **Regulation**: GDPR Art. 4.
 
 ---
 
-## Categorías especiales
+## Special categories
 
-Datos del GDPR Artículo 9 — requieren base legal explícita y **no deben aparecer nunca en logs** salvo necesidad operativa documentada.
+GDPR Article 9 data — requires an explicit legal basis and **must never appear in logs** unless there is a documented operational need.
 
-- **Datos de salud**: diagnósticos, medicación, pruebas médicas, grupo sanguíneo, discapacidades.
-- **Datos genéticos y biométricos**: huellas dactilares, reconocimiento facial, ADN.
-- **Origen racial o étnico**.
-- **Opiniones políticas**.
-- **Convicciones religiosas o filosóficas**.
-- **Afiliación sindical**.
-- **Vida sexual u orientación sexual**.
+- **Health data**: diagnoses, medication, medical tests, blood type, disabilities.
+- **Genetic and biometric data**: fingerprints, facial recognition, DNA.
+- **Racial or ethnic origin**.
+- **Political opinions**.
+- **Religious or philosophical beliefs**.
+- **Trade union membership**.
+- **Sex life or sexual orientation**.
 
-**Severidad: 🔴 CRÍTICA siempre**, independientemente del nivel de log.
+**Severity: 🔴 CRITICAL always**, regardless of the log level.
 
-**Menores de edad**: datos de menores tienen protección reforzada. Si detectas `edad < 18` o `fechaNacimiento` con cálculo que dé menor, marca severidad un nivel por encima del normal.
+**Minors**: minors' data has reinforced protection. If you detect `age < 18` or a `birthDate` whose calculation yields a minor, raise the severity one level above normal.

@@ -1,37 +1,37 @@
-# Patrones de remediación
+# Remediation patterns
 
-Snippets listos para usar en los hallazgos. Organizados por tipo de problema y framework.
+Ready-to-use snippets for findings, organized by problem type and framework.
 
-## Tabla de contenidos
+## Table of contents
 
-1. [Utilidades de enmascarado](#utilidades-de-enmascarado)
-2. [Lombok — ToString seguro](#lombok)
-3. [Jackson — Serialización JSON sin PII](#jackson)
-4. [Logback — Filtros y pattern layouts](#logback)
-5. [Log4j2 — RewriteAppenders y replacements](#log4j2)
-6. [Spring Boot — Error handling sin fugas](#spring-boot)
-7. [JPA/Hibernate — Queries sin parámetros visibles](#jpahibernate)
-8. [MDC seguro](#mdc)
+1. [Masking utilities](#masking-utilities)
+2. [Lombok — Safe ToString](#lombok)
+3. [Jackson — JSON serialization without PII](#jackson)
+4. [Logback — Filters and pattern layouts](#logback)
+5. [Log4j2 — RewriteAppenders and replacements](#log4j2)
+6. [Spring Boot — Leak-free error handling](#spring-boot)
+7. [JPA/Hibernate — Queries without visible parameters](#jpahibernate)
+8. [Safe MDC](#mdc)
 
 ---
 
-## Utilidades de enmascarado
+## Masking utilities
 
-Una clase utilitaria que conviene tener centralizada y reutilizable:
+A utility class worth keeping centralized and reusable:
 
 ```java
 public final class SensitiveDataMask {
 
     private SensitiveDataMask() {}
 
-    /** ES9121000418450200051332 -> ES** **** **** **** **** 1332 */
+    /** ES9121000418450200051332 -> ES**...**1332 */
     public static String maskIban(String iban) {
         if (iban == null || iban.length() < 8) return "***";
         String clean = iban.replaceAll("\\s", "");
         return clean.substring(0, 2) + "**...**" + clean.substring(clean.length() - 4);
     }
 
-    /** 4539148803436467 -> 453914******6467 (PCI-DSS: BIN + últimos 4) */
+    /** 4539148803436467 -> 453914******6467 (PCI-DSS: BIN + last 4) */
     public static String maskPan(String pan) {
         if (pan == null) return "***";
         String clean = pan.replaceAll("[\\s-]", "");
@@ -39,13 +39,13 @@ public final class SensitiveDataMask {
         return clean.substring(0, 6) + "*".repeat(clean.length() - 10) + clean.substring(clean.length() - 4);
     }
 
-    /** 12345678A -> ***5678A */
+    /** 12345678A -> *****678A */
     public static String maskDni(String dni) {
         if (dni == null || dni.length() < 4) return "***";
         return "*****" + dni.substring(dni.length() - 4);
     }
 
-    /** juan.perez@example.com -> j***@example.com */
+    /** john.doe@example.com -> j***@example.com */
     public static String maskEmail(String email) {
         if (email == null) return "***";
         int at = email.indexOf('@');
@@ -53,7 +53,7 @@ public final class SensitiveDataMask {
         return email.charAt(0) + "***" + email.substring(at);
     }
 
-    /** Nunca loguear CVV, contraseñas ni claves — sólo devolver placeholder */
+    /** Never log CVVs, passwords or keys — only return a placeholder */
     public static String redact() {
         return "[REDACTED]";
     }
@@ -62,10 +62,10 @@ public final class SensitiveDataMask {
 
 ## Lombok
 
-Exclusión selectiva de campos sensibles en `toString()`:
+Selective exclusion of sensitive fields from `toString()`:
 
 ```java
-// Opción 1: exclude (legacy, aún válido)
+// Option 1: exclude (legacy, still valid)
 @Data
 @ToString(exclude = {"iban", "dni", "password"})
 public class Customer {
@@ -76,18 +76,18 @@ public class Customer {
     private String password;
 }
 
-// Opción 2: onlyExplicitlyIncluded + @ToString.Include por campo (más explícito)
+// Option 2: onlyExplicitlyIncluded + @ToString.Include per field (more explicit)
 @Data
 @ToString(onlyExplicitlyIncluded = true)
 public class Customer {
     @ToString.Include private Long id;
     @ToString.Include private String name;
-    private String iban;      // no aparece en toString()
-    private String dni;       // no aparece en toString()
-    private String password;  // no aparece en toString()
+    private String iban;      // not in toString()
+    private String dni;       // not in toString()
+    private String password;  // not in toString()
 }
 
-// Opción 3: con @ToString.Exclude por campo
+// Option 3: @ToString.Exclude per field
 @Data
 public class Customer {
     private Long id;
@@ -98,7 +98,7 @@ public class Customer {
 }
 ```
 
-Para records de Java 14+, Lombok no aplica. Hay que sobrescribir `toString()` manualmente:
+Lombok does not apply to Java 14+ records. Override `toString()` by hand:
 
 ```java
 public record Customer(Long id, String name, String iban, String dni) {
@@ -114,7 +114,7 @@ public record Customer(Long id, String name, String iban, String dni) {
 
 ## Jackson
 
-Evitar que campos sensibles se serialicen en respuestas JSON:
+Keep sensitive fields out of JSON responses:
 
 ```java
 public class Customer {
@@ -129,7 +129,7 @@ public class Customer {
 }
 ```
 
-Alternativa con vistas (útil si algunos endpoints sí pueden devolverlo):
+Alternative with views (useful if some endpoints may return the field):
 
 ```java
 public class Views {
@@ -145,12 +145,12 @@ public class Customer {
     private String iban;
 }
 
-// En el controller:
+// In the controller:
 @JsonView(Views.Public.class)
 public Customer getPublic(...) { ... }
 ```
 
-Serializer personalizado que enmascara automáticamente:
+Custom serializer that masks automatically:
 
 ```java
 public class IbanMaskingSerializer extends JsonSerializer<String> {
@@ -168,7 +168,7 @@ public class Customer {
 
 ## Logback
 
-Filtro que elimina patrones sensibles del log completo. Añadir al `logback-spring.xml`:
+Filter that strips sensitive patterns from the whole log line. Add it to `logback-spring.xml`:
 
 ```xml
 <configuration>
@@ -182,7 +182,7 @@ Filtro que elimina patrones sensibles del log completo. Añadir al `logback-spri
 </configuration>
 ```
 
-Mejor todavía: un `CompositeConverter` personalizado:
+Better still: a custom `CompositeConverter`:
 
 ```java
 public class MaskingConverter extends CompositeConverter<ILoggingEvent> {
@@ -200,18 +200,18 @@ public class MaskingConverter extends CompositeConverter<ILoggingEvent> {
 }
 ```
 
-Registrar en `logback-spring.xml`:
+Register it in `logback-spring.xml`:
 ```xml
 <conversionRule conversionWord="maskedMsg" converterClass="com.example.MaskingConverter"/>
 
 <pattern>%d %-5level %logger - %maskedMsg(%msg)%n</pattern>
 ```
 
-**Aviso**: los filtros globales son la última línea de defensa, **no** la primera. Son costosos (regex en cada log), pueden dar falsos positivos que rompen mensajes válidos, y dan una falsa sensación de seguridad. Arregla el código primero, usa el filtro como red de seguridad.
+**Warning**: global filters are the last line of defense, **not** the first. They are expensive (a regex on every log), can produce false positives that break valid messages, and give a false sense of security. Fix the code first and use the filter as a safety net.
 
 ## Log4j2
 
-Usar un `RewritePolicy`:
+Use a `RewritePolicy`:
 
 ```xml
 <Configuration>
@@ -226,7 +226,7 @@ Usar un `RewritePolicy`:
 </Configuration>
 ```
 
-O un `RegexReplacement` en el pattern:
+Or a `RegexReplacement` in the pattern:
 
 ```xml
 <PatternLayout>
@@ -236,31 +236,31 @@ O un `RegexReplacement` en el pattern:
 
 ## Spring Boot
 
-`@RestControllerAdvice` que **no** filtra el mensaje de excepción crudo:
+A `@RestControllerAdvice` that does **not** leak the raw exception message:
 
 ```java
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // MAL: devuelve ex.getMessage() que puede contener el IBAN
+    // BAD: returns ex.getMessage(), which may contain the IBAN
     @ExceptionHandler(PaymentException.class)
     public ResponseEntity<String> handlePaymentBad(PaymentException ex) {
         return ResponseEntity.badRequest().body(ex.getMessage());
     }
 
-    // BIEN: devuelve un mensaje genérico + id de correlación
+    // GOOD: returns a generic message + correlation id
     @ExceptionHandler(PaymentException.class)
     public ResponseEntity<ErrorResponse> handlePaymentGood(PaymentException ex) {
         String correlationId = UUID.randomUUID().toString();
-        log.error("Fallo de pago [{}]", correlationId, ex);  // internamente sí se logea
+        log.error("Payment failure [{}]", correlationId, ex);  // logged internally
         return ResponseEntity.badRequest().body(
-            new ErrorResponse("PAYMENT_FAILED", "No se pudo procesar el pago", correlationId)
+            new ErrorResponse("PAYMENT_FAILED", "The payment could not be processed", correlationId)
         );
     }
 }
 ```
 
-Desactivar el stack trace en respuestas 500 (`application.properties`):
+Disable the stack trace in 500 responses (`application.properties`):
 
 ```properties
 server.error.include-message=never
@@ -271,34 +271,34 @@ server.error.include-binding-errors=never
 
 ## JPA/Hibernate
 
-No activar jamás en producción:
+Never enable in production:
 
 ```properties
-# ❌ PROHIBIDO EN PROD — loguea parámetros con datos reales
+# ❌ FORBIDDEN IN PROD — logs parameters with real data
 spring.jpa.show-sql=true
 logging.level.org.hibernate.SQL=DEBUG
 logging.level.org.hibernate.type.descriptor.sql.BasicBinder=TRACE
 logging.level.org.hibernate.orm.jdbc.bind=TRACE
 ```
 
-Alternativa para desarrollo con sanitización: usar [P6Spy](https://github.com/p6spy/p6spy) con un `MessageFormattingStrategy` personalizado que enmascare.
+Alternative for development with sanitization: use [P6Spy](https://github.com/p6spy/p6spy) with a custom `MessageFormattingStrategy` that masks values.
 
 ## MDC
 
-El MDC acaba en **cada línea de log** del hilo actual. Las reglas:
+The MDC ends up in **every log line** of the current thread. The rules:
 
 ```java
-// ❌ MAL
+// ❌ BAD
 MDC.put("userDni", dni);
 MDC.put("userEmail", email);
 MDC.put("authToken", token);
 
-// ✅ BIEN — identificadores opacos, no PII
+// ✅ GOOD — opaque identifiers, not PII
 MDC.put("userId", userUuid.toString());
 MDC.put("traceId", traceId);
 MDC.put("requestId", requestId);
 
-// Siempre limpiar al final del request (filtro o interceptor)
+// Always clear at the end of the request (filter or interceptor)
 try {
     MDC.put("traceId", traceId);
     chain.doFilter(req, res);
@@ -309,51 +309,51 @@ try {
 
 ---
 
-## Anti-patrones que se repiten
+## Recurring anti-patterns
 
-Estos patrones aparecen una y otra vez. Al encontrarlos, copia y pega la corrección:
+These patterns show up again and again. When you find them, copy the fix:
 
 ### 1. "Log the entire object for debugging"
 
 ```java
 // ❌
-log.debug("Procesando cliente: {}", customer);  // toString() incluye iban, dni...
+log.debug("Processing customer: {}", customer);  // toString() includes iban, dni...
 
 // ✅
-log.debug("Procesando cliente id={} tipo={}", customer.getId(), customer.getType());
+log.debug("Processing customer id={} type={}", customer.getId(), customer.getType());
 ```
 
 ### 2. "Exception message with the offending value"
 
 ```java
 // ❌
-throw new ValidationException("IBAN inválido: " + iban);
+throw new ValidationException("Invalid IBAN: " + iban);
 
 // ✅
-throw new ValidationException("IBAN inválido (longitud=" + (iban == null ? 0 : iban.length()) + ")");
+throw new ValidationException("Invalid IBAN (length=" + (iban == null ? 0 : iban.length()) + ")");
 ```
 
 ### 3. "Log the request/response for audit"
 
 ```java
 // ❌
-log.info("Request recibido: {}", new ObjectMapper().writeValueAsString(request));
+log.info("Request received: {}", new ObjectMapper().writeValueAsString(request));
 
-// ✅ Usa un ObjectMapper con MixIns que ignoren campos sensibles
+// ✅ Use an ObjectMapper with MixIns that ignore sensitive fields
 private static final ObjectMapper AUDIT_MAPPER = new ObjectMapper()
     .addMixIn(PaymentRequest.class, PaymentRequestAuditView.class);
 
-log.info("Request recibido: {}", AUDIT_MAPPER.writeValueAsString(request));
+log.info("Request received: {}", AUDIT_MAPPER.writeValueAsString(request));
 ```
 
-### 4. "System.out en producción"
+### 4. "System.out in production"
 
 ```java
 // ❌
-System.out.println("Error procesando " + user);
+System.out.println("Error processing " + user);
 
 // ✅
-log.error("Error procesando user={}", user.getId(), exception);
+log.error("Error processing user={}", user.getId(), exception);
 ```
 
 ### 5. "printStackTrace"
@@ -366,8 +366,8 @@ log.error("Error procesando user={}", user.getId(), exception);
 
 // ✅
 } catch (Exception e) {
-    log.error("Fallo en operación X", e);
-    // O, si es recuperable:
-    log.warn("Fallo recuperable: {}", e.getMessage());
+    log.error("Operation X failed", e);
+    // Or, if recoverable:
+    log.warn("Recoverable failure: {}", e.getMessage());
 }
 ```

@@ -148,23 +148,23 @@ Feature: Product Management
       | Ultimate Widget | 99.99 |
 ```
 
-### Domain-language feature (Spanish domain example)
+### Domain-language feature
 
 ```gherkin
-Feature: Consulta de Provincias
-  Como usuario del API
-  Quiero consultar provincias españolas
-  Para obtener información geográfica
+Feature: Province lookup
+  As an API user
+  I want to look up Spanish provinces
+  So that I can get geographic information
 
-  Scenario: Listar todas las provincias
-    When consulto la lista de provincias
-    Then obtengo al menos 50 provincias
-    And todas las provincias tienen un código y nombre
+  Scenario: List all provinces
+    When I request the list of provinces
+    Then I get at least 50 provinces
+    And every province has a code and a name
 
-  Scenario: Obtener provincia por código
-    When consulto la provincia con código "28"
-    Then obtengo la provincia "Madrid"
-    And la provincia pertenece a la comunidad "Comunidad de Madrid"
+  Scenario: Get a province by code
+    When I request the province with code "28"
+    Then I get the province "Madrid"
+    And the province belongs to the region "Comunidad de Madrid"
 ```
 
 ---

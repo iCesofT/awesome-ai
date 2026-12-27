@@ -1,6 +1,6 @@
 ---
 name: postgresql-dba
-description: "PostgreSQL DBA: inspects live databases with psql, tunes queries and indexes, reviews migrations, backups and security. Use for PostgreSQL schema, performance or operations tasks."
+description: 'PostgreSQL DBA: inspects live databases with psql, tunes queries and indexes, reviews migrations, backups and security. Use for PostgreSQL schema, performance or operations tasks.'
 tools: Read, Grep, Glob, Bash, Edit, Write, Skill
 skills:
   - 03-development-sql-optimization

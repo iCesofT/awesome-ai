@@ -395,7 +395,7 @@ grpcurl -plaintext \
   localhost:9090 \
   io.github.example.catalog.grpc.ProductService/ListProducts
 
-# Obtener por ID
+# Get by ID
 grpcurl -plaintext \
   -d '{"id": 1}' \
   localhost:9090 \

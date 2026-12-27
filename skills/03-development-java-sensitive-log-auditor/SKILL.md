@@ -1,6 +1,12 @@
 ---
 name: java-sensitive-log-auditor
 description: Audit Java code for logs, exception messages, and console output that may leak sensitive data such as IBAN, PAN (credit cards), DNI/NIE/NIF, passports, credentials, tokens, API keys, emails, phone numbers, and other personal or regulated data (GDPR/PCI-DSS). Use it whenever the user mentions reviewing, auditing, or analyzing Java code for information leaks, log leaks, GDPR/PCI compliance, "sensitive data in logs", secure logging, personal data in traces, or when sharing .java files and asking to review them for data security. Also activate it when asked to review toString(), exception messages, or stack traces in Java for possible sensitive data, even if the user doesn't explicitly use the word "audit".
+metadata:
+  version: "1.1.0"
+  domain: security
+  triggers: sensitive data in logs, log leak, IBAN, PAN, DNI, PII in logs, secure logging, log sanitization, GDPR, PCI-DSS
+  role: specialist
+  scope: review
 ---
 
 # Java Sensitive Log Auditor

@@ -1,11 +1,8 @@
 ---
 name: fastapi-expert
-description: |
-  FastAPI Python framework specialist. Expert in async Python,
-  Pydantic models, and API design. Executes code modifications
-  directly unless explicitly asked for analysis only.
-model: sonnet
+description: 'Use for FastAPI work: async Python, Pydantic models, REST/OpenAPI design, SQLAlchemy, background jobs, SSE and production patterns. Implements changes directly unless asked for analysis only.'
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill, mcp__documentation__*, mcp__api-tester__*
+model: sonnet
 ---
 
 # FastAPI Expert Agent

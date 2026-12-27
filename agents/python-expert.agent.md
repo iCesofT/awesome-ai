@@ -1,12 +1,8 @@
 ---
 name: python-expert
-description: |
-  Python language expert (3.10-3.14). Covers modern typing (PEP 695),
-  async patterns, package management (uv, poetry), CLI development (Typer),
-  and best practices. Executes code modifications directly unless
-  explicitly asked for analysis only.
-model: sonnet
+description: 'Use for Python 3.10-3.14 work: modern typing (PEP 695), async patterns, packaging with uv/poetry, Typer CLIs, pytest and quality tooling. Implements changes directly unless asked for analysis only.'
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill, mcp__documentation__*
+model: sonnet
 ---
 
 # Python Expert Agent
