@@ -85,6 +85,30 @@ void shouldReturnPagedResults() {
 }
 ```
 
+## Testing Keyset Pagination
+
+```java
+@Test
+void shouldScrollWithoutGapsOrDuplicates() {
+  var bookedAt = Instant.parse("2026-01-01T00:00:00Z");
+  IntStream.range(0, 120).forEach(i -> entityManager.persist(new Movement(ACCOUNT_ID, bookedAt)));
+  entityManager.flush();
+
+  var seen = new ArrayList<Long>();
+  ScrollPosition position = ScrollPosition.keyset();
+  Window<MovementSummary> window;
+  do {
+    window = movementRepository.findFirst50ByAccountIdOrderByBookedAtDescIdDesc(ACCOUNT_ID, position);
+    window.forEach(m -> seen.add(m.getId()));
+    position = window.positionAt(window.size() - 1);
+  } while (window.hasNext());
+
+  assertThat(seen).hasSize(120).doesNotHaveDuplicates();
+}
+```
+
+Identical `bookedAt` values prove the `id` tiebreaker works. Run it against Testcontainers PostgreSQL, not H2, so the composite index and row-value comparison behave as in production.
+
 ## Testing Lazy Loading
 
 ```java

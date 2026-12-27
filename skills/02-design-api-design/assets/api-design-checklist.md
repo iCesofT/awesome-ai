@@ -39,7 +39,9 @@
 - [ ] Default page size defined (e.g., 20)
 - [ ] Maximum page size enforced (e.g., 100)
 - [ ] Pagination metadata included (total, pages, etc.)
-- [ ] Cursor-based or offset-based pattern chosen
+- [ ] Pattern chosen by table volume: cursor (keyset) for ≥ 1M rows or unbounded growth, offset only for smaller bounded tables
+- [ ] Sort ends with a unique tiebreaker (e.g., `id`)
+- [ ] Composite index covering filter + sort columns exists for every paginated query
 
 ## Filtering & Sorting
 

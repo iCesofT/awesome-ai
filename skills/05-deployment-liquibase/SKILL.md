@@ -2,9 +2,9 @@
 name: liquibase
 description: Database schema migration management with Liquibase 5 and Spring Boot 4. Covers changelog structure (DDL/DML separation), Maven plugin for offline SQL generation, rollback, and best practices for hexagonal microservices.
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   domain: backend
-  triggers: Liquibase, database migration, schema migration, changelog, DDL, DML, flyway alternative
+  triggers: Liquibase, database migration, schema migration, changelog, DDL, DML, flyway alternative, partitioning, partitioned table, index
   role: specialist
   scope: implementation
 ---
@@ -168,6 +168,71 @@ catalog-infrastructure-persistence-jpa/
     </rollback>
 </changeSet>
 ```
+
+---
+
+## DDL Changeset: Pagination Index
+
+Every paginated query ships with its composite index (equality filters, then sort columns, ending with `ID`; see `jpa-patterns`). On a table that already holds millions of rows, build it concurrently so writes are not blocked:
+
+```xml
+<changeSet id="004-idx-product-status-created" author="liquibase" labels="ddl"
+           runInTransaction="false" dbms="postgresql">
+    <sql>CREATE INDEX CONCURRENTLY IF NOT EXISTS IDX_PRODUCT_STATUS_CREATED_ID ON PRODUCT (STATUS, CREATED_AT DESC, ID DESC)</sql>
+    <rollback>
+        <sql>DROP INDEX CONCURRENTLY IF EXISTS IDX_PRODUCT_STATUS_CREATED_ID</sql>
+    </rollback>
+</changeSet>
+```
+
+For a new or small table, `createIndex` with `<column name="CREATED_AT" descending="true"/>` is enough.
+
+---
+
+## DDL Changeset: Partitioned Table (PostgreSQL)
+
+Liquibase has no change type for declarative partitioning, so use `<sql>`. The primary key must include the partition key, and the sequence increment must match the JPA `allocationSize`:
+
+```xml
+<changeSet id="005-create-movements-partitioned" author="liquibase" labels="ddl" dbms="postgresql">
+    <sql>CREATE SEQUENCE MOVEMENTS_SEQ INCREMENT BY 50</sql>
+    <sql>
+        CREATE TABLE MOVEMENTS (
+            ID BIGINT NOT NULL DEFAULT nextval('MOVEMENTS_SEQ'),
+            ACCOUNT_ID BIGINT NOT NULL,
+            BOOKED_AT TIMESTAMPTZ NOT NULL,
+            AMOUNT NUMERIC(19,2) NOT NULL,
+            PRIMARY KEY (ID, BOOKED_AT)
+        ) PARTITION BY RANGE (BOOKED_AT)
+    </sql>
+    <sql>CREATE INDEX IDX_MOVEMENTS_ACCOUNT_BOOKED_ID ON MOVEMENTS (ACCOUNT_ID, BOOKED_AT DESC, ID DESC)</sql>
+    <sql>CREATE TABLE MOVEMENTS_2026_12 PARTITION OF MOVEMENTS FOR VALUES FROM ('2026-12-01') TO ('2027-01-01')</sql>
+    <rollback>
+        <sql>DROP TABLE MOVEMENTS</sql>
+        <sql>DROP SEQUENCE MOVEMENTS_SEQ</sql>
+    </rollback>
+</changeSet>
+```
+
+An index created on the parent is created on every existing and future partition. An insert whose key has no partition fails, so future partitions must exist ahead of time. Create them with `pg_partman` (`premake`) or a scheduled job, not with Liquibase changesets: deployments do not follow the calendar.
+
+## DDL Changeset: Index on a Populated Partitioned Table
+
+`CREATE INDEX CONCURRENTLY` is rejected on a partitioned parent. Create the parent index with `ON ONLY` (instant, left invalid), build each partition's index concurrently, then attach it. The parent index becomes valid once every partition is attached:
+
+```xml
+<changeSet id="006-idx-movements-account-amount" author="liquibase" labels="ddl"
+           runInTransaction="false" dbms="postgresql">
+    <sql>CREATE INDEX IF NOT EXISTS IDX_MOVEMENTS_ACCOUNT_AMOUNT ON ONLY MOVEMENTS (ACCOUNT_ID, AMOUNT)</sql>
+    <sql>CREATE INDEX CONCURRENTLY IF NOT EXISTS IDX_MOVEMENTS_2026_12_ACCOUNT_AMOUNT ON MOVEMENTS_2026_12 (ACCOUNT_ID, AMOUNT)</sql>
+    <sql>ALTER INDEX IDX_MOVEMENTS_ACCOUNT_AMOUNT ATTACH PARTITION IDX_MOVEMENTS_2026_12_ACCOUNT_AMOUNT</sql>
+    <rollback>
+        <sql>DROP INDEX IF EXISTS IDX_MOVEMENTS_ACCOUNT_AMOUNT</sql>
+    </rollback>
+</changeSet>
+```
+
+Repeat the `CONCURRENTLY` and `ATTACH` pair for each partition. A failed concurrent build leaves an invalid index that `IF NOT EXISTS` would skip: check `pg_index.indisvalid`, drop it and rerun.
 
 ---
 

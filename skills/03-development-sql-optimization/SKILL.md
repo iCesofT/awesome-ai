@@ -2,7 +2,7 @@
 name: sql-optimization
 description: Universal SQL performance optimization assistant for comprehensive query tuning, indexing strategies, database performance analysis, and EXPLAIN plan analysis across all SQL databases (MySQL, PostgreSQL, SQL Server, Oracle). Includes advanced patterns, materialized views, partitioning, and database-specific configurations.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   domain: database
   triggers: SQL optimization, query performance, indexing, execution plan, pagination, database performance, query tuning, slow query, EXPLAIN ANALYZE, database tuning, PostgreSQL optimization, MySQL optimization, materialized views, partitioning
   role: specialist
@@ -485,29 +485,65 @@ ORDER BY total_spent DESC;
 
 ### Partitioning
 
-Split large tables for better performance.
+Partition only very large tables (hundreds of millions of rows or tens of GB), tables with time-based retention, or tables whose `VACUUM` and reindexing no longer fit maintenance windows. Partitioning helps only when queries filter or sort by the partition key; otherwise every query visits every partition and is slower than on a single indexed table.
 
 ```sql
--- Range partitioning by date (PostgreSQL)
-CREATE TABLE orders (
-    id SERIAL,
-    user_id INT,
-    total DECIMAL,
-    created_at TIMESTAMP
-) PARTITION BY RANGE (created_at);
+CREATE TABLE movements (
+    id BIGINT NOT NULL DEFAULT nextval('movements_seq'),
+    account_id BIGINT NOT NULL,
+    booked_at TIMESTAMPTZ NOT NULL,
+    amount NUMERIC(19,2) NOT NULL,
+    PRIMARY KEY (id, booked_at)
+) PARTITION BY RANGE (booked_at);
 
--- Create partitions
-CREATE TABLE orders_2024_q1 PARTITION OF orders
-    FOR VALUES FROM ('2024-01-01') TO ('2024-04-01');
+CREATE INDEX idx_movements_account_booked_id ON movements (account_id, booked_at DESC, id DESC);
 
-CREATE TABLE orders_2024_q2 PARTITION OF orders
-    FOR VALUES FROM ('2024-04-01') TO ('2024-07-01');
-
--- Queries automatically use appropriate partition
-SELECT * FROM orders
-WHERE created_at BETWEEN '2024-02-01' AND '2024-02-28';
--- Only scans orders_2024_q1 partition
+CREATE TABLE movements_2026_11 PARTITION OF movements
+    FOR VALUES FROM ('2026-11-01') TO ('2026-12-01');
+CREATE TABLE movements_2026_12 PARTITION OF movements
+    FOR VALUES FROM ('2026-12-01') TO ('2027-01-01');
 ```
+
+**Partition key**
+- `RANGE` on a date for time series with retention; `HASH` on `account_id` / `tenant_id` when nearly every query is scoped to one account or tenant
+- The primary key and every unique constraint must include the partition key; foreign keys referencing the table must use the full key
+
+**Pruning and pagination**
+- Paginate partitioned tables with keyset only; `count(*)` and `OFFSET` read every partition
+- Make the keyset sort key the partition key so the cursor prunes partitions:
+
+```sql
+SELECT id, booked_at, amount
+FROM movements
+WHERE account_id = $1
+  AND (booked_at, id) < ($2, $3)
+ORDER BY booked_at DESC, id DESC
+LIMIT 50;
+```
+
+- Prepared statements prune at execution time: `EXPLAIN (ANALYZE)` shows `Subplans Removed: N` and a `Merge Append` over per-partition `Index Scan` nodes with no `Sort`
+- Keep the number of partitions in the hundreds, not thousands; planning time grows with it
+
+**Indexes**
+- PostgreSQL indexes are local: an index on the parent is created on each partition, and there are no global unique indexes
+- `CREATE INDEX CONCURRENTLY` fails on the parent; use `ON ONLY` + concurrent per-partition build + `ATTACH PARTITION` (procedure in `liquibase`)
+
+**Retention**
+
+```sql
+ALTER TABLE movements DETACH PARTITION movements_2019_01 CONCURRENTLY;
+DROP TABLE movements_2019_01;
+```
+
+Detaching is near-instant and leaves no bloat, unlike `DELETE ... WHERE booked_at < ...`. `DETACH ... CONCURRENTLY` (PostgreSQL 14+) cannot run inside a transaction block.
+
+**Other engines**
+
+| Engine | Specifics |
+|---|---|
+| Oracle | Requires Enterprise Edition + Partitioning option; supports global and local indexes; interval partitioning creates partitions automatically |
+| SQL Server | Partition function + scheme; keep indexes aligned with the partition scheme to allow `SWITCH` for retention |
+| MySQL | No foreign keys on partitioned tables; every unique key must include the partition column |
 
 ### Query Hints and Optimization
 
@@ -837,7 +873,8 @@ ORDER BY avg_elapsed_time DESC;
 - [ ] Using appropriate data types for storage efficiency
 - [ ] Normalizing appropriately (3NF for OLTP, denormalized for OLAP)
 - [ ] Using constraints to help query optimizer
-- [ ] Partitioning large tables when appropriate
+- [ ] Partitioning only very large or retention-driven tables, with queries that filter or sort by the partition key
+- [ ] Partitioned tables paginated with keyset aligned to the partition key, with pruning verified in `EXPLAIN`
 
 ### Query Patterns
 - [ ] Using LIMIT/TOP for result set control

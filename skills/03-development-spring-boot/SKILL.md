@@ -2,7 +2,7 @@
 name: spring-boot
 description: Spring Boot 4.x development - REST APIs, JPA, Security, Testing, WebFlux and Spring Cloud patterns with Java 25, Virtual Threads, and hexagonal architecture. Use for building, configuring or debugging enterprise Java microservices, reactive endpoints, or Spring Cloud integration (config, discovery, gateway, resilience).
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   domain: backend
   triggers: Spring Boot, Spring Boot 4, Spring Framework, Spring Security, Spring Data JPA, Spring WebFlux, Java REST API, Microservices Java, Java 25
   role: specialist
@@ -49,7 +49,7 @@ Enterprise Spring Boot 4.x development with Java 25, Virtual Threads, and hexago
 |-------|-----------|-----------|
 | Reactive | `references/reactive-webflux.md` | WebFlux, Project Reactor, R2DBC |
 | Cloud Native | `references/cloud.md` | Spring Cloud Config, Discovery, Gateway, Resilience4j |
-| Data Access | skill `jpa-patterns` | Entities, N+1, transactions, projections |
+| Data Access | skill `jpa-patterns` | Entities, N+1, transactions, projections, pagination (Page vs Keyset) and its indexes |
 | Security | skill `springboot-security` | OAuth2, JWT, method security |
 | Testing | skill `spring-boot-testing` | Test slices, MockMvcTester, Testcontainers |
 
@@ -235,11 +235,10 @@ class MarketController {
     }
 
     @GetMapping
-    ResponseEntity<Page<MarketResponse>> list(
-        @RequestParam(defaultValue = "0") int page,
-        @RequestParam(defaultValue = "20") int size) {
-        Page<Market> markets = marketService.list(PageRequest.of(page, size));
-        return ResponseEntity.ok(markets.map(MarketResponse::from));
+    ResponseEntity<PagedModel<MarketResponse>> list(
+        @PageableDefault(size = 20, sort = {"createdAt", "id"}, direction = Sort.Direction.DESC) Pageable pageable) {
+        Page<Market> markets = marketService.list(pageable);
+        return ResponseEntity.ok(new PagedModel<>(markets.map(MarketResponse::from)));
     }
 
     @PostMapping
@@ -248,6 +247,23 @@ class MarketController {
         return ResponseEntity.status(HttpStatus.CREATED).body(MarketResponse.from(market));
     }
 }
+```
+
+### Paginated Endpoints by Table Volume
+
+`markets` is a bounded table (< 1M rows), so it uses `Page`. A table with millions of rows or unbounded growth uses keyset pagination with an opaque cursor; see `jpa-patterns` for the repository, cursor encoding and the mandatory composite index of each strategy.
+
+```java
+@GetMapping("/accounts/{accountId}/movements")
+ResponseEntity<CursorPage<MovementResponse>> movements(
+    @PathVariable Long accountId,
+    @RequestParam(required = false) String cursor) {
+    return ResponseEntity.ok(movementService.list(accountId, cursor).map(MovementResponse::from));
+}
+```
+
+```properties
+spring.data.web.pageable.max-page-size=100
 ```
 
 ### DTO with Record
@@ -578,6 +594,7 @@ public class SecurityConfig {
 - Virtual Threads enabled (`spring.threads.virtual.enabled=true`)
 - `ddl-auto: validate` in production (Liquibase manages the schema)
 - Records for immutable DTOs/Commands/Queries
+- Paginate every collection endpoint: `Page` for tables < 1M rows, keyset (`Window`/cursor) for tables with millions of rows or unbounded growth, each backed by its composite index in a Liquibase changeset
 
 ### MUST NOT DO
 - Field injection (`@Autowired` on fields)
@@ -588,6 +605,8 @@ public class SecurityConfig {
 - `@MockBean` (deprecated) — use `@MockitoBean` in Spring Boot 4
 - `ddl-auto: create/update` in production
 - Read `X-Forwarded-For` directly without `ForwardedHeaderFilter` configured
+- Serialize `PageImpl` directly in responses (unstable JSON); return `PagedModel` or a cursor DTO
+- Use `Page`/`OFFSET` on tables with millions of rows
 
 ---
 

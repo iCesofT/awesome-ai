@@ -264,10 +264,10 @@ public List<User> getAllUsers() {
     return userRepository.findAll();  // Millions of rows?
 }
 
-// ✅ Pagination
+// ✅ Pagination: Page for < 1M rows, keyset Window for millions (see jpa-patterns)
 @GetMapping("/users")
-public Page<User> getUsers(Pageable pageable) {
-    return userRepository.findAll(pageable);
+public PagedModel<User> getUsers(Pageable pageable) {
+    return new PagedModel<>(userRepository.findAll(pageable));
 }
 ```
 

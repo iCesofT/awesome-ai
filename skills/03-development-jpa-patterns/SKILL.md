@@ -2,9 +2,9 @@
 name: jpa-patterns
 description: JPA/Hibernate patterns for entity design, relationships, query optimization, transactions, auditing, indexing, pagination, and pooling in Spring Boot.
 metadata:
-  version: "1.1.0"
+  version: "1.3.0"
   domain: backend
-  triggers: JPA, Hibernate, entity design, Spring Data, repository, N+1, fetch strategy, transactions, auditing, HikariCP
+  triggers: JPA, Hibernate, entity design, Spring Data, repository, N+1, fetch strategy, transactions, auditing, HikariCP, pagination, keyset, Window, ScrollPosition, Pageable, partitioning
   role: specialist
   scope: implementation
 ---
@@ -109,17 +109,147 @@ public Market updateStatus(Long id, MarketStatus status) {
 
 ## Pagination
 
+Choose the strategy from the table's expected volume, not its current one. Size it at the planned retention horizon (rows today + growth).
+
+| Table volume | Strategy | Spring Data type | Why |
+|---|---|---|---|
+| < 1M rows and bounded growth (catalogs, configuration, admin back-offices) | Offset | `Page<T>` + `Pageable` | Total count and jump-to-page are cheap at this size |
+| ≥ 1M rows, or unbounded growth (movements, orders, events, audit, logs) | Keyset | `Window<T>` + `ScrollPosition` | `OFFSET n` reads and discards n rows and `count(*)` scans the whole filtered set; keyset costs the same on page 1 and page 10,000 |
+| Hundreds of millions of rows / tens of GB, time-based retention, or slow `VACUUM` and reindex | Keyset on a partitioned table | `Window<T>` + `ScrollPosition` | Partition pruning limits each page to the partitions the cursor reaches, and retention becomes dropping a partition instead of a mass `DELETE` |
+
+These thresholds are indicative; confirm them with `EXPLAIN (ANALYZE, BUFFERS)` on production-like data.
+
+Both strategies are invalid without the index described for them below: an unindexed sort is a full scan plus an in-memory sort, whichever API wraps it.
+
+### Page (< 1M rows)
+
 ```java
-PageRequest page = PageRequest.of(pageNumber, pageSize, Sort.by("createdAt").descending());
-Page<MarketEntity> markets = repo.findByStatus(MarketStatus.ACTIVE, page);
+public interface MarketRepository extends JpaRepository<MarketEntity, Long> {
+  Page<MarketEntity> findByStatus(MarketStatus status, Pageable pageable);
+}
+
+Page<MarketEntity> markets = repo.findByStatus(
+    MarketStatus.ACTIVE,
+    PageRequest.of(pageNumber, pageSize, Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"))));
 ```
 
-For cursor-like pagination, include `id > :lastId` in JPQL with ordering.
+- Always sort by a unique tiebreaker (`id`) last, or rows repeat or vanish between pages
+- Cap the page size: `spring.data.web.pageable.max-page-size=100`
+- With `@Query` and joins, provide an explicit `countQuery` without fetch joins
+- Required index: equality filters first, then the sort columns
+
+```sql
+CREATE INDEX idx_markets_status_created_id ON markets (status, created_at, id);
+```
+
+### Keyset (≥ 1M rows)
+
+```java
+public interface MovementRepository extends JpaRepository<MovementEntity, Long> {
+  Window<MovementSummary> findFirst50ByAccountIdOrderByBookedAtDescIdDesc(
+      Long accountId, ScrollPosition position);
+}
+```
+
+```java
+public record MovementCursor(Instant bookedAt, Long id) {
+
+  public static ScrollPosition toPosition(String token) {
+    if (token == null || token.isBlank()) {
+      return ScrollPosition.keyset();
+    }
+    String[] parts = new String(Base64.getUrlDecoder().decode(token), StandardCharsets.UTF_8).split("\\|");
+    return ScrollPosition.forward(Map.of("bookedAt", Instant.parse(parts[0]), "id", Long.parseLong(parts[1])));
+  }
+
+  public String encode() {
+    return Base64.getUrlEncoder().withoutPadding()
+        .encodeToString((bookedAt + "|" + id).getBytes(StandardCharsets.UTF_8));
+  }
+}
+```
+
+```java
+@Transactional(readOnly = true)
+public CursorPage<MovementSummary> list(Long accountId, String cursor) {
+  Window<MovementSummary> window = repo.findFirst50ByAccountIdOrderByBookedAtDescIdDesc(
+      accountId, MovementCursor.toPosition(cursor));
+  String next = window.hasNext() && !window.isEmpty()
+      ? new MovementCursor(window.getContent().getLast().getBookedAt(), window.getContent().getLast().getId()).encode()
+      : null;
+  return new CursorPage<>(window.getContent(), next);
+}
+
+public record CursorPage<T>(List<T> items, String nextCursor) {
+  public <R> CursorPage<R> map(Function<? super T, ? extends R> mapper) {
+    return new CursorPage<>(items.stream().<R>map(mapper).toList(), nextCursor);
+  }
+}
+```
+
+- The sort key must be unique: end it with `id`. Sort columns must be `NOT NULL`
+- No total count and no jump to page N; expose an opaque `nextCursor` to clients
+- A malformed cursor is a client error: map its decoding exceptions to `400` in the `@RestControllerAdvice`
+- Dynamic filters: `JpaSpecificationExecutor.findBy(spec, q -> q.sortBy(sort).limit(50).scroll(position))`
+- String `@Query` cannot return `Window`; write the predicate by hand, with the same index:
+
+```java
+@Query("""
+    select m from MovementEntity m
+    where m.accountId = :accountId
+      and (m.bookedAt < :bookedAt or (m.bookedAt = :bookedAt and m.id < :id))
+    order by m.bookedAt desc, m.id desc
+    """)
+List<MovementEntity> findNextPage(Long accountId, Instant bookedAt, Long id, Limit limit);
+```
+
+- Required index: equality filters first, then the sort columns in the same order and direction as the `ORDER BY`, ending with `id`
+
+```sql
+CREATE INDEX idx_movements_account_booked_id ON movements (account_id, booked_at DESC, id DESC);
+```
+
+A B-tree can be read backwards, so `ASC` columns also serve an all-`DESC` sort; mixed directions (`booked_at DESC, id ASC`) need an index declared with those directions. Check with `EXPLAIN (ANALYZE, BUFFERS)`: expect `Index Scan` / `Index Only Scan` with no `Sort` node and no `Seq Scan`. Deliver the index through `liquibase`; on a populated table use `CREATE INDEX CONCURRENTLY`.
+
+### Partitioned Tables
+
+Partitioning is an addition to keyset and its index, never a replacement. Partition only when queries always filter or sort by the partition key; otherwise every query visits every partition and gets slower.
+
+- Never `Page` on a partitioned table: `count(*)` and `OFFSET` touch every partition
+- Align the keyset sort key with the partition key: with `movements` range-partitioned by `booked_at`, the cursor predicate `booked_at < :bookedAt` prunes partitions at execution time and `ORDER BY booked_at DESC LIMIT 50` stops after the first partitions it needs
+- Choose the partition type from the access path:
+
+| Access path | Partitioning |
+|---|---|
+| Time series with retention (movements, events, audit) | `RANGE` on the date used in the keyset sort |
+| Nearly every query scoped to one account or tenant | `HASH` on `account_id` / `tenant_id`; the equality filter selects one partition |
+
+- In PostgreSQL the primary key must include the partition key: `PRIMARY KEY (id, booked_at)`. Keep `@Id` on `id` alone, generated from a global sequence, so it stays unique in practice and remains the keyset tiebreaker; foreign keys pointing at the table must reference `(id, booked_at)`
+
+```java
+@Entity
+@Table(name = "movements")
+public class MovementEntity {
+  @Id
+  @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "movements_seq")
+  @SequenceGenerator(name = "movements_seq", sequenceName = "movements_seq", allocationSize = 50)
+  private Long id;
+
+  @Column(nullable = false)
+  private Long accountId;
+
+  @Column(nullable = false)
+  private Instant bookedAt;
+}
+```
+
+- The entity, repository and `Window` query do not change: partitioning is transparent to JPA and `ddl-auto: validate`
+- The DDL, partition indexes and future partitions are delivered through `liquibase`; pruning, retention and per-engine limits are in `sql-optimization`
 
 ## Indexing and Performance
 
 - Add indexes for common filters (`status`, `slug`, foreign keys)
-- Use composite indexes matching query patterns (`status, created_at`)
+- Every paginated query needs the composite index from the Pagination section
 - Avoid `select *`; project only needed columns
 - Batch writes with `saveAll` and `hibernate.jdbc.batch_size`
 

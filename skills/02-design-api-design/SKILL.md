@@ -334,12 +334,15 @@ Cons: cannot jump to arbitrary page, cursor must remain opaque.
 
 ### Selection Guide
 
-| Use Case | Pagination Type |
-|----------|----------------|
-| Admin dashboards, small datasets | Offset |
-| Infinite scroll and feeds | Cursor |
-| Public APIs | Cursor by default |
-| Search results | Offset |
+The backing table's volume decides first; the use case refines it only for small tables.
+
+| Backing table | Use Case | Pagination Type |
+|---------------|----------|----------------|
+| ≥ 1M rows or unbounded growth | Any | Cursor (keyset) |
+| < 1M rows, bounded growth | Admin dashboards, back-offices, search results | Offset |
+| < 1M rows, bounded growth | Infinite scroll, feeds, public APIs | Cursor |
+
+Either type requires a composite index on the filter and sort columns; in Spring Boot, see `jpa-patterns` (`Page` vs `Window`).
 
 ## Filtering, Sorting, and Search
 
