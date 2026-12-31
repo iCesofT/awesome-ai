@@ -9,7 +9,7 @@ A curated collection of AI agents and skills for the full software development l
 | Category | Count | Description |
 |---|---|---|
 | Agents | 18 | Role-based AI agents for specialized engineering tasks |
-| Lifecycle Skills | 46 | Phase-organized skills from planning to deployment |
+| Lifecycle Skills | 47 | Phase-organized skills from planning to deployment |
 
 ---
 
@@ -30,7 +30,7 @@ Designs and implements API connectivity layers. Takes a target language, endpoin
 ### Architecture Analyzer
 **File:** `agents/architecture-analyzer.agent.md`
 
-Reverse-engineers a whole application from a `codegraph` graph or a tree-sitter index (falling back to direct exploration) and produces C4 documentation up to the Components level (Mermaid and PlantUML) plus a DDD decomposition proposal: bounded contexts, aggregates, context map and migration plan, with AS_IS and TO_BE models in Context Mapper CML.
+Reverse-engineers a whole application from a `codegraph` graph or a tree-sitter index (falling back to direct exploration) and produces C4 documentation up to the Components level (Mermaid and PlantUML) plus a DDD decomposition proposal: bounded contexts, aggregates, context map and migration plan, with AS_IS and TO_BE models in Context Mapper CML. For arc42, data model, integrations and inferred requirements it hands off to the `01-planning-documentar-proyecto` skill.
 
 ### Code Reviewer
 **File:** `agents/code-reviewer.agent.md`
@@ -111,7 +111,7 @@ Produces a comprehensive technical debt analysis and remediation plan (analysis 
 
 ## Lifecycle Skills
 
-The `skills/` directory contains 46 skills organized by development phase. Each skill is a standalone folder with its own prompt definition, reference material, and examples.
+The `skills/` directory contains 47 skills organized by development phase. Each skill is a standalone folder with its own prompt definition, reference material, and examples.
 
 ### Phase 01 — Planning & Specification
 
@@ -123,6 +123,7 @@ The `skills/` directory contains 46 skills organized by development phase. Each 
 | `01-planning-backend-patterns` | Identify appropriate backend patterns for requirements |
 | `01-planning-create-specification` | Author structured functional specifications |
 | `01-planning-ddd-strategic-design` | Define bounded contexts and subdomains, modeled in Context Mapper CML |
+| `01-planning-documentar-proyecto` | Reverse-engineer a codebase into arc42 + C4 docs, data model, integrations and inferred requirements (Spanish output, Mermaid diagrams) |
 | `01-planning-microservices-patterns` | Design microservices architecture and communication patterns |
 | `01-planning-openapi-spec-generation` | Generate OpenAPI 3.1 specifications |
 | `01-planning-spec-driven-development` | Drive implementation from a written specification |

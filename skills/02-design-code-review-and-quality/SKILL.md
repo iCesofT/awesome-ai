@@ -318,6 +318,8 @@ Part of code review is dependency review:
 ```
 ## See Also
 
+- `references/security-checklist.md` — deep checklist for the Security axis
+- `references/performance-checklist.md` — deep checklist for the Performance axis
 - `security-audit` — detailed security review checklist
 - `performance-smell-detection` and `performance-optimization` — performance review checks
 

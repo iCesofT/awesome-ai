@@ -350,6 +350,7 @@ This separation ensures the test is written without knowledge of the fix, making
 
 ## See Also
 
+- `references/testing-patterns.md` — AAA, DAMP and real-over-mock expressed per framework, plus cross-framework anti-patterns
 - `test-quality` — JUnit + AssertJ patterns and anti-patterns
 - `spring-boot-testing` — Spring Boot test slices and Testcontainers
 

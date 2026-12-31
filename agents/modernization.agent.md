@@ -37,6 +37,7 @@ When the user asks to start, begin the 9-step workflow immediately. Track the st
 Find manifests and build files (`.sln`/`.csproj`, `package.json`, `pom.xml`/`build.gradle`, `go.mod`, `requirements.txt`/`pyproject.toml`, `composer.json`, `Gemfile`) with Glob/Grep. Summarize languages, frameworks and versions, ORM/data access, frontend, build tools, database.
 
 ### 2. Project detection and architecture
+For large or legacy systems, load `01-planning-documentar-proyecto` (Skill tool) to produce the arc42/C4 baseline, integration inventory and inferred requirements under `docs/`; reuse it for steps 3–5 instead of re-analyzing.
 Identify project structure, architectural patterns (layered, hexagonal, MVC/MVVM, DDD, microservices, serverless), dependencies, entrypoints (`Program.cs`, `main.ts`, `app.py`, `main.go`, ...) and configuration (DI, routing, middleware, env).
 
 ### 3. Deep business-logic analysis (exhaustive)

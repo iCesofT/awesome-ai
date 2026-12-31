@@ -153,6 +153,7 @@ src/
 | [references/testing.md](references/testing.md) | Unit, integration, architecture tests |
 | [references/cheatsheet.md](references/cheatsheet.md) | Quick decision guide |
 | [references/troubleshooting.md](references/troubleshooting.md) | Symptoms of broken layering and how to fix them |
+| [references/advanced-patterns.md](references/advanced-patterns.md) | Multiple bounded contexts, context map patterns, ACL implementation, Onion vs Clean/Hexagonal |
 
 ## Sources
 

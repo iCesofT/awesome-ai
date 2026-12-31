@@ -358,6 +358,8 @@ After any performance-related change:
 
 ---
 
+For checklists, profiling commands per stack and an anti-pattern table, see `references/performance-checklist.md`.
+
 ## Related Skills
 
 - `performance-smell-detection` — Smell detection identifies candidates; optimization provides the fix techniques

@@ -270,6 +270,17 @@ Formatting rules:
 
 ---
 
+## Complementary skill
+
+C4 and DDD output is architecture only. If the user also wants an arc42
+document, data model, third-party integration inventory, key sequence flows,
+or use cases with acceptance criteria inferred from the code, load
+`01-planning-documentar-proyecto` with the Skill tool (it writes
+`docs/arquitectura.md` and `docs/requisitos.md`, in Spanish). Reuse the
+inventory and C4 diagrams you already produced instead of re-analyzing.
+
+---
+
 ## Recommended workflow
 
 1. Detect and inspect the available sources: first `codegraph`
