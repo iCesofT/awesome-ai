@@ -1,9 +1,9 @@
 <!--
-Plantilla para docs/requisitos.md
+Plantilla (opción en español) para docs/requisitos.md
 Instrucciones para la skill (no copiar estos comentarios de cabecera):
 - Requisitos INFERIDOS del código: el estado por defecto es "inferido"; un humano los promociona a "validado".
 - Casos de uso en lenguaje de negocio, agrupados por actor. Criterios en Dado/Cuando/Entonces.
-- Envuelve cada caso de uso y cada NFR en marcadores <!-- gen:inicio / gen:fin -->.
+- Envuelve cada caso de uso y cada NFR en marcadores <!-- gen:start / gen:end -->.
 -->
 # Requisitos — \<Nombre del sistema\>
 

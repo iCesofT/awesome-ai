@@ -275,8 +275,8 @@ Formatting rules:
 C4 and DDD output is architecture only. If the user also wants an arc42
 document, data model, third-party integration inventory, key sequence flows,
 or use cases with acceptance criteria inferred from the code, load
-`01-planning-documentar-proyecto` with the Skill tool (it writes
-`docs/arquitectura.md` and `docs/requisitos.md`, in Spanish). Reuse the
+`01-planning-project-documentation` with the Skill tool (it writes
+`docs/architecture.md` and `docs/requirements.md`, in English or Spanish). Reuse the
 inventory and C4 diagrams you already produced instead of re-analyzing.
 
 ---

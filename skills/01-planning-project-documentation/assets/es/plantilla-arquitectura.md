@@ -1,9 +1,9 @@
 <!--
-Plantilla arc42 para docs/arquitectura.md
+Plantilla arc42 (opción en español) para docs/arquitectura.md
 Instrucciones para la skill (no copiar estos comentarios de cabecera al documento final):
 - Sustituye los <marcadores> por contenido real derivado del análisis.
 - Envuelve cada sección generada (y cada bloque ```mermaid``` que contenga) en marcadores
-  <!-- gen:inicio / gen:fin --> (ver references/incremental.md).
+  <!-- gen:start / gen:end --> (ver references/incremental.md).
 - Ninguna sección se deja vacía: contenido con evidencia, o "TODO: confirmar — <suposición>".
 - Las notas "Qué poner:" son guía para ti; elimínalas del documento final.
 -->
@@ -11,7 +11,7 @@ Instrucciones para la skill (no copiar estos comentarios de cabecera al document
 
 > Documento generado a partir del análisis del código fuente (estructura arc42). Los puntos marcados `TODO: confirmar` requieren validación humana.
 >
-> **Generado por:** skill `documentar-proyecto` · **Fecha de análisis:** \<YYYY-MM-DD\>
+> **Generado por:** skill `project-documentation` · **Fecha de análisis:** \<YYYY-MM-DD\>
 
 ## Tabla de contenidos
 

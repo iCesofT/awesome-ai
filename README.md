@@ -30,7 +30,7 @@ Designs and implements API connectivity layers. Takes a target language, endpoin
 ### Architecture Analyzer
 **File:** `agents/architecture-analyzer.agent.md`
 
-Reverse-engineers a whole application from a `codegraph` graph or a tree-sitter index (falling back to direct exploration) and produces C4 documentation up to the Components level (Mermaid and PlantUML) plus a DDD decomposition proposal: bounded contexts, aggregates, context map and migration plan, with AS_IS and TO_BE models in Context Mapper CML. For arc42, data model, integrations and inferred requirements it hands off to the `01-planning-documentar-proyecto` skill.
+Reverse-engineers a whole application from a `codegraph` graph or a tree-sitter index (falling back to direct exploration) and produces C4 documentation up to the Components level (Mermaid and PlantUML) plus a DDD decomposition proposal: bounded contexts, aggregates, context map and migration plan, with AS_IS and TO_BE models in Context Mapper CML. For arc42, data model, integrations and inferred requirements it hands off to the `01-planning-project-documentation` skill.
 
 ### Code Reviewer
 **File:** `agents/code-reviewer.agent.md`
@@ -123,7 +123,7 @@ The `skills/` directory contains 47 skills organized by development phase. Each 
 | `01-planning-backend-patterns` | Identify appropriate backend patterns for requirements |
 | `01-planning-create-specification` | Author structured functional specifications |
 | `01-planning-ddd-strategic-design` | Define bounded contexts and subdomains, modeled in Context Mapper CML |
-| `01-planning-documentar-proyecto` | Reverse-engineer a codebase into arc42 + C4 docs, data model, integrations and inferred requirements (Spanish output, Mermaid diagrams) |
+| `01-planning-project-documentation` | Reverse-engineer a codebase into arc42 + C4 docs, data model, integrations and inferred requirements; English or Spanish output |
 | `01-planning-microservices-patterns` | Design microservices architecture and communication patterns |
 | `01-planning-openapi-spec-generation` | Generate OpenAPI 3.1 specifications |
 | `01-planning-spec-driven-development` | Drive implementation from a written specification |
