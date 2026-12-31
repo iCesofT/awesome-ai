@@ -87,38 +87,16 @@ direct exploration. State in the report which source each part comes from.
 
 ### Tree-sitter index (`.claude/code-index.json`)
 
-The tree-sitter index is your source of symbols. **Do not assume its
-schema**: open and inspect it first, because the format varies between
-tools.
+Source of symbols. **Do not assume its schema**: check it exists (`test -f`),
+sample its structure without dumping it (`jq 'keys'`, first elements, or
+`Read` with `limit`) and adapt the analysis to the fields that really exist
+(per file: language, symbols, imports, sometimes calls/references).
 
-1. Check that it exists:
-   ```bash
-   test -f .claude/code-index.json && wc -c .claude/code-index.json
-   ```
-2. Inspect its structure without dumping the whole file (it can be large):
-   ```bash
-   jq 'if type=="array" then {type:"array", len:length, sample:.[0]} else {type:"object", keys:(keys)} end' .claude/code-index.json 2>/dev/null | head -c 4000
-   ```
-   If `jq` is not available, use `Read` with `limit` on the first lines, or
-   `python3 -c "import json,sys; ..."` to sample it.
-3. Identify what the index actually provides. Typical formats include, per
-   file: language, paths, symbols (classes, functions, methods, interfaces),
-   imports/dependencies, lines, and sometimes calls or references. Adapt the
-   rest of the analysis to **the fields that really exist**.
-
-Build a mental model from the index by answering:
-
-- **Languages and frameworks**: which technologies dominate the project?
-  (extensions, characteristic imports such as `spring`, `express`, `fastapi`,
-  `react`, etc.)
-- **Top-level modules / packages**: group by root folders and by package
-  namespaces.
-- **Key symbols**: controllers, services, repositories, entities, handlers,
-  jobs, configuration, entry points (`main`, `app`, etc.).
-- **Internal dependency graph**: which modules import which. This is the basis
-  for both the C4 Components level and bounded context detection in DDD.
-- **External integrations**: HTTP clients, cloud SDKs, database drivers,
-  queues/messaging, caches, third-party authentication.
+From it derive: dominant languages and frameworks (extensions, characteristic
+imports), top-level modules/packages, key symbols (controllers, services,
+repositories, entities, handlers, jobs, entry points), the internal import
+graph (basis for C4 L3 and bounded contexts) and external integrations (HTTP
+clients, cloud SDKs, DB drivers, queues, caches, authentication).
 
 ### Fallback when the index is missing or insufficient
 
@@ -164,29 +142,7 @@ view, renders on GitHub) **and a PlantUML diagram using C4-PlantUML**
 The system as a black box: actors/users, the system and the external systems
 it interacts with. No internal details.
 
-Mermaid (use `C4Context` if the viewer supports it; otherwise a simple graph):
-```mermaid
-C4Context
-    title Context Diagram — <System>
-    Person(user, "User", "Role description")
-    System(system, "<System>", "What the system does")
-    System_Ext(gateway, "Payment gateway", "Processes payments")
-    Rel(user, system, "Uses", "HTTPS")
-    Rel(system, gateway, "Charges via", "REST API")
-```
-
-PlantUML (C4-PlantUML):
-```plantuml
-@startuml C1-Context
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
-title Context Diagram — <System>
-Person(user, "User", "Role description")
-System(system, "<System>", "What the system does")
-System_Ext(gateway, "Payment gateway", "Processes payments")
-Rel(user, system, "Uses", "HTTPS")
-Rel(system, gateway, "Charges via", "REST API")
-@enduml
-```
+Use `C4Context` in Mermaid (plain graph if unsupported) and `C4_Context.puml` in C4-PlantUML.
 
 ### Level 2 — Containers
 Deployable applications and data stores: API/backend, frontend(s), workers,
